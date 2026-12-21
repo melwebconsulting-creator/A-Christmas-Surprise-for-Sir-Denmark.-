@@ -167,12 +167,17 @@
 
   function resolveMediaUrl(rawPath) {
     if (!rawPath) return "";
-    if (/^(https?:|data:|blob:)/i.test(rawPath)) return rawPath;
-    try {
-      return new URL(rawPath, window.location.href).href;
-    } catch {
-      return rawPath;
-    }
+    return rawPath.trim();
+  }
+
+  function getAlternateAssetUrl(rawPath) {
+    if (!rawPath) return "";
+    const clean = rawPath.trim();
+    if (clean.startsWith("./assets/")) return `./public/${clean.slice(2)}`;
+    if (clean.startsWith("assets/")) return `./public/${clean}`;
+    if (clean.startsWith("./public/assets/")) return `./${clean.slice(9)}`;
+    if (clean.startsWith("public/assets/")) return `./${clean.slice(7)}`;
+    return "";
   }
 
   const $ = (id) => document.getElementById(id);
@@ -305,19 +310,21 @@
     fadeRaf = requestAnimationFrame(step);
   }
 
+  let musicTriedFallback = false;
+
   function syncMusicSource(src) {
     const resolved = resolveMediaUrl(src);
     if (!resolved) return;
     if (lastMusicSrc === resolved) return;
 
     const currentAttr = bgmAudio.getAttribute("src");
-    const currentResolved = bgmAudio.currentSrc || (currentAttr ? resolveMediaUrl(currentAttr) : "");
-    if (currentResolved === resolved) {
+    if (currentAttr === resolved) {
       lastMusicSrc = resolved;
       return;
     }
 
     lastMusicSrc = resolved;
+    musicTriedFallback = false;
     bgmAudio.src = resolved;
     if (bgmSource) bgmSource.setAttribute("src", resolved);
     bgmAudio.load();
@@ -416,6 +423,19 @@
   });
   bgmAudio.addEventListener("pause", () => updateMusicUI());
   bgmAudio.addEventListener("error", () => {
+    if (!musicTriedFallback) {
+      const alt = getAlternateAssetUrl(lastMusicSrc || bgmAudio.getAttribute("src") || "./assets/audio/star-ng-pasko.mp3");
+      if (alt) {
+        musicTriedFallback = true;
+        lastMusicSrc = alt;
+        bgmAudio.src = alt;
+        bgmAudio.load();
+        if (bgmStartedByLetter && activePlayingVideos.size === 0) {
+          bgmAudio.play().catch(() => updateMusicUI("Tap play to start music"));
+        }
+        return;
+      }
+    }
     updateMusicUI("Tap play to retry music");
   });
 
@@ -1055,12 +1075,22 @@
     currentLightboxIdx = (index + items.length) % items.length;
     const item = items[currentLightboxIdx];
     const resolved = resolveMediaUrl(item.src);
-    lightboxImg.classList.add("is-swapping");
+    lightboxImg.classList.remove("is-swapping");
+    lightboxImg.onerror = () => {
+      if (lightboxImg.dataset.triedAlt === resolved) {
+        lightboxImg.classList.remove("is-swapping");
+        return;
+      }
+      const alt = getAlternateAssetUrl(item.src);
+      if (alt) {
+        lightboxImg.dataset.triedAlt = resolved;
+        lightboxImg.src = alt;
+      }
+      lightboxImg.classList.remove("is-swapping");
+    };
     lightboxImg.onload = () => lightboxImg.classList.remove("is-swapping");
-    lightboxImg.onerror = () => lightboxImg.classList.remove("is-swapping");
     lightboxImg.src = resolved;
     lightboxImg.alt = item.alt || item.caption || "Memory photograph";
-    if (lightboxImg.complete) lightboxImg.classList.remove("is-swapping");
     lightboxCaption.textContent = item.note ? `${item.caption || ""} — ${item.note}` : item.caption || "";
     lightboxModal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1130,11 +1160,14 @@
       img.addEventListener("load", () => img.classList.add("is-loaded"));
       if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
       img.addEventListener("error", () => {
-        if (img.dataset.retried) return;
-        img.dataset.retried = "1";
-        setTimeout(() => {
-          img.src = `${resolvedSrc}${resolvedSrc.includes("?") ? "&" : "?"}r=1`;
-        }, 400);
+        if (img.dataset.retried === "alt") return;
+        const alt = getAlternateAssetUrl(item.src);
+        if (alt && img.dataset.retried !== "alt") {
+          img.dataset.retried = "alt";
+          img.src = alt;
+          return;
+        }
+        img.dataset.retried = "alt";
       });
       wrap.appendChild(img);
 
@@ -1181,6 +1214,7 @@
       const resolvedSrc = resolveMediaUrl(item.src);
       const resolvedPoster = resolveMediaUrl(item.poster);
       if (resolvedPoster) video.poster = resolvedPoster;
+      video.src = resolvedSrc;
       video.controls = true;
       video.playsInline = true;
       video.setAttribute("playsinline", "");
@@ -1190,16 +1224,16 @@
       video.width = item.orientation === "landscape" ? 960 : 540;
       video.height = item.orientation === "landscape" ? 540 : 960;
 
-      const source = document.createElement("source");
-      source.src = resolvedSrc;
-      source.type = "video/mp4";
-      video.appendChild(source);
-
       video.addEventListener("error", () => {
-        if (video.dataset.retried) return;
-        video.dataset.retried = "1";
-        video.src = resolvedSrc;
-        video.load();
+        if (video.dataset.retried === "alt") return;
+        const altSrc = getAlternateAssetUrl(item.src);
+        const altPoster = getAlternateAssetUrl(item.poster);
+        if (altSrc) {
+          video.dataset.retried = "alt";
+          if (altPoster) video.poster = altPoster;
+          video.src = altSrc;
+          video.load();
+        }
       });
 
       video.addEventListener("play", () => {

@@ -1,0 +1,127 @@
+{
+  "opening": {
+    "line1": "It's Christmas time, and someone has a little surprise for you...",
+    "line2": "Santa made a special stop to deliver a few gifts and heartfelt messages!",
+    "title": "Merry Christmas, Sir Denmark! 🎄",
+    "footnote": "A little Christmas surprise, made especially for you with gratitude."
+  },
+  "santa": {
+    "kicker": "A Special Christmas Delivery",
+    "heading": "Ho! Ho! Ho! Santa has something for you, Sir!",
+    "lead": "Santa brought something for you, Sir!"
+  },
+  "gift": {
+    "heading": "A Christmas Gift Just for You, Sir!",
+    "hint": "Go ahead, Sir! Open the gift and see what's waiting inside!",
+    "revealedMessage": "Wishing you a Christmas filled with happy moments, good food, laughter, and some well-deserved rest. Thank you for everything, Sir!"
+  },
+  "greeting": {
+    "heading": "Merry Christmas, Sir Denmark! 🎄",
+    "paragraphs": [
+      "Since it's Christmas, Sir, I just wanted to send you a little greeting and let you know that you are appreciated.",
+      "I hope you get to enjoy this holiday with the people who matter most to you. Take some time to relax, enjoy good food, and forget about all the busy days for a while.",
+      "You deserve a peaceful and happy Christmas, Sir. I hope this season gives you plenty of reasons to smile!"
+    ]
+  },
+  "letter": {
+    "heading": "A Little Note of Appreciation",
+    "salutation": "Dear Sir Denmark,",
+    "paragraphs": [
+      "Before the year ends, Sir, thank you for being part of our journey as students.",
+      "We truly appreciate your patience, guidance, and all the effort you put into teaching us.",
+      "Thank you for the lessons and memories — I hope you get to rest and enjoy the holidays, Sir!"
+    ],
+    "closing": "With appreciation,",
+    "signatureName": "Your Student, Emelyn! ♡"
+  },
+  "ornaments": {
+    "heading": "Little Messages on the Christmas Tree",
+    "messages": [
+      "Thank you for sharing your knowledge with us, Sir!",
+      "Wishing you a holiday full of good food and laughter, Sir!",
+      "We appreciate all the effort you put into teaching.",
+      "May you have more reasons to smile this Christmas, Sir!",
+      "Don't forget to take a break and enjoy the holidays, Sir!",
+      "Here's to more blessings and good memories in 2027!"
+    ]
+  },
+  "photos": {
+    "heading": "Memories We Made Along the Way",
+    "items": [
+      {
+        "src": "./assets/aistudio/932418329_17993515863078714_8342195804734742293_n_4e1d638a.jpeg",
+        "alt": "Thank you sa pag salig sa amo sir to manage the SweetPlay Competition, it means a lot to us bcs a lot of students nga pwede mo guide sa mga actors og maghimo sa script but you trusted us nga kaya na namo,",
+        "caption": "A proud moment for all of us — Pasundayag 2026, 2nd Place!",
+        "note": "Thank you sa pag salig sa amo sir to manage the SweetPlay Competition, it means a lot to us bcs a lot of students nga pwede mo guide sa mga actors og maghimo sa script but you trusted us nga kaya na namo."
+      },
+      {
+        "src": "./assets/aistudio/934713902_17993515920078714_8501210210369608031_n_6c71215d.jpeg",
+        "alt": "It's our First Group selfie holding an award with Miss and Mister Pasundayag 2026",
+        "caption": "A trophy, big smiles, and a memory worth keeping.",
+        "note": "It's our First Group selfie holding an award with Miss and Mister Pasundayag 2026."
+      },
+      {
+        "src": "./assets/aistudio/930588989_17993515887078714_717593494506774271_n_8c581b10.jpeg",
+        "alt": "Smiling group selfie holding certificates together after the event",
+        "caption": "All the smiles and little moments that made the experience special."
+      },
+      {
+        "src": "./assets/aistudio/933913172_17993515848078714_1403003481265839412_n_ffb08d51.jpeg",
+        "alt": "Group celebration under bright purple stage lights",
+        "caption": "One unforgettable experience. Thank you for being part of it, Sir!"
+      }
+    ]
+  },
+  "videos": {
+    "heading": "Could you please watch the vid, sir?",
+    "items": [
+      {
+        "src": "./assets/aistudio/Send_this_to_an_important_teacher_that_needs_to_see_this__xx_21a00209.mp4",
+        "poster": "./assets/aistudio/teacher-video-poster.jpg",
+        "title": "",
+        "caption": "A short video to remind you that your efforts and dedication are appreciated, Sir.",
+        "orientation": "portrait"
+      }
+    ]
+  },
+  "wishes": {
+    "heading": "My Christmas Wish for You, Sir",
+    "paragraphs": [
+      "I hope you get to spend Christmas doing the things you enjoy, surrounded by people who make you happy.",
+      "May you have enough time to rest, enjoy your favorite food, and make new memories with your loved ones.",
+      "And most importantly, Sir, I hope you always remember that your efforts as a teacher are appreciated. Thank you!"
+    ],
+    "finale": "Have a wonderful Christmas, Sir! 🎄"
+  },
+  "transition": {
+    "line1": "But wait, Christmas isn't the only thing we're celebrating...",
+    "heading": "I just wanted to greet you an early Happy New Year, Sir!"
+  },
+  "fireworks": {
+    "title": "HAPPY NEW YEAR 2027!",
+    "subtitle": "Here's to another year of new beginnings"
+  },
+  "newyear": {
+    "heading": "Wishing You a Wonderful 2027, Sir!",
+    "paragraphs": [
+      "I hope this new year brings you good health, happiness, and success in everything you do, Sir.",
+      "May you have more opportunities to grow, more moments to be proud of, and more time to enjoy life outside work.",
+      "I also hope that all your plans and goals for this year turn out well. You deserve a year filled with good things, Sir!",
+      "Cheers to a fresh start and another year of possibilities. Happy New Year, Sir!"
+    ]
+  },
+  "closing": {
+    "paragraphs": [
+      "As this year comes to an end, Sir, thank you for being part of our experiences and memories.",
+      "We may move on to new lessons, but the things we learn from you po, bisan among first impression nimo, Sir kay isog haha pero dili diay haha and those are something we can carry with us."
+    ],
+    "highlight": "Merry Christmas and an Early Happy New Year, Sir Denmark! 🎄✨",
+    "signatureLead": "Once again, thank you for everything, Sir!",
+    "signatureName": "Your Student, Emelyn! ♡"
+  },
+  "music": {
+    "title": "Star Ng Pasko",
+    "artist": "Amber Davis",
+    "src": "./assets/audio/star-ng-pasko.mp3"
+  }
+}

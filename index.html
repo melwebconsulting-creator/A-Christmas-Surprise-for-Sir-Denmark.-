@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A Christmas Wonderland</title>
+    <meta
+      name="description"
+      content="An interactive Christmas and New Year 2027 appreciation website dedicated to our instructor, featuring a 3D holiday village, Santa's sleigh, interactive gift box, appreciation letter with Star Ng Pasko music, photo and video galleries, and New Year fireworks."
+    />
+    <meta property="og:title" content="A Christmas Wonderland" />
+    <meta
+      property="og:description"
+      content="A magical Christmas and New Year 2027 appreciation experience made with gratitude."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="locked-opening">
+    <!-- Unified Real-Time Three.js 3D Christmas World Backdrop -->
+    <div id="webgl-stage" class="webgl-stage" aria-hidden="true"></div>
+
+    <!-- Graceful Fallback Backdrop & 2D Snow (visible only if WebGL is unavailable) -->
+    <div class="fallback-backdrop" aria-hidden="true">
+      <div class="sky-stars"></div>
+      <div class="sky-aurora"></div>
+    </div>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle Cinematic Vignette (zero obstruction to 3D centerpiece) -->
+    <div class="cinema-vignette" aria-hidden="true"></div>
+
+    <!-- Clean 3-Zone Top Header -->
+    <header id="site-header" class="site-header" aria-label="Primary navigation">
+      <a href="#opening" class="brand-wordmark" data-scroll-top>Christmas Wonderland</a>
+
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#santa-scene">Surprise</a>
+        <a href="#letter-scene">Letter</a>
+        <a href="#ornaments-scene">Ornaments</a>
+        <a href="#photos-scene">Memories</a>
+        <a href="#fireworks-scene">2027</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="sfx-toggle" class="header-action-btn" type="button" aria-pressed="false">
+          Sound Effects On
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================
+         1. OPENING SCENE — FULL-SCREEN 3D WINTER VILLAGE
+         =================================================== -->
+    <section id="opening" class="opening-screen" data-scene="opening" aria-label="Opening Christmas Wonderland scene">
+      <div class="opening-scrim" aria-hidden="true"></div>
+
+      <!-- Cheerful Multicolor Twinkling Fairy-Light Garland -->
+      <div class="opening-garland" aria-hidden="true">
+        <span class="garland-wire"></span>
+        <i class="bulb b-red"></i>
+        <i class="bulb b-gold"></i>
+        <i class="bulb b-green"></i>
+        <i class="bulb b-blue"></i>
+        <i class="bulb b-pink"></i>
+        <i class="bulb b-orange"></i>
+        <i class="bulb b-red"></i>
+        <i class="bulb b-gold"></i>
+        <i class="bulb b-green"></i>
+        <i class="bulb b-blue"></i>
+        <i class="bulb b-pink"></i>
+        <i class="bulb b-orange"></i>
+        <i class="bulb b-red"></i>
+        <i class="bulb b-gold"></i>
+      </div>
+
+      <!-- Joyful Floating Holiday Balloons (framing the edges, clear of text) -->
+      <div class="opening-balloons" aria-hidden="true">
+        <div class="balloon-wrap bl-1">
+          <span class="balloon balloon-red"></span>
+          <span class="balloon-string"></span>
+        </div>
+        <div class="balloon-wrap bl-2">
+          <span class="balloon balloon-gold"></span>
+          <span class="balloon-string"></span>
+        </div>
+        <div class="balloon-wrap bl-3">
+          <span class="balloon balloon-green"></span>
+          <span class="balloon-string"></span>
+        </div>
+        <div class="balloon-wrap bl-4">
+          <span class="balloon balloon-blue"></span>
+          <span class="balloon-string"></span>
+        </div>
+        <div class="balloon-wrap bl-5">
+          <span class="balloon balloon-pink"></span>
+          <span class="balloon-string"></span>
+        </div>
+        <div class="balloon-wrap bl-6">
+          <span class="balloon balloon-gold"></span>
+          <span class="balloon-string"></span>
+        </div>
+      </div>
+
+      <div class="opening-content">
+        <p class="reveal-line line-1" data-content="opening.line1">
+          It's Christmas time, and someone has a little surprise for you...
+        </p>
+        <p class="reveal-line line-2" data-content="opening.line2">
+          Santa made a special stop to deliver a few gifts and heartfelt messages!
+        </p>
+        <h1 class="opening-title reveal-line line-3" data-content="opening.title">
+          Merry Christmas, Sir Denmark! 🎄
+        </h1>
+
+        <div class="opening-cta-row reveal-line line-4">
+          <button id="enter-wonderland-btn" class="btn-luxury-primary" type="button">
+            Enter the Christmas Wonderland
+          </button>
+          <button id="drop-gifts-btn" class="btn-luxury-ghost" type="button">
+            Send Santa to Drop Gifts
+          </button>
+        </div>
+
+        <p class="opening-footnote reveal-line line-5" data-content="opening.footnote">
+          A little Christmas surprise, made especially for you with gratitude.
+        </p>
+      </div>
+
+      <!-- Colorful Animated Wrapped Gift Boxes (preserves all 3 gift letters & letter-only music trigger) -->
+      <div class="opening-gifts-tray" id="opening-gifts-tray" aria-label="Three Christmas gifts from Santa">
+        <div class="opening-gifts-row" id="opening-gifts-row">
+          <button class="op-gift op-gift-red" type="button" data-gift-index="0" aria-label="Open Gift 1 letter">
+            <span class="op-box" aria-hidden="true">
+              <span class="op-box-lid">
+                <span class="op-box-bow"></span>
+              </span>
+              <span class="op-box-base">
+                <span class="op-box-ribbon-v"></span>
+                <span class="op-box-ribbon-h"></span>
+              </span>
+            </span>
+            <span class="op-gift-num" aria-hidden="true">01</span>
+            <span class="op-gift-label">Gift 1 · Joy</span>
+          </button>
+
+          <button class="op-gift op-gift-green" type="button" data-gift-index="1" aria-label="Open Gift 2 letter">
+            <span class="op-box" aria-hidden="true">
+              <span class="op-box-lid">
+                <span class="op-box-bow"></span>
+              </span>
+              <span class="op-box-base">
+                <span class="op-box-ribbon-v"></span>
+                <span class="op-box-ribbon-h"></span>
+              </span>
+            </span>
+            <span class="op-gift-num" aria-hidden="true">02</span>
+            <span class="op-gift-label">Gift 2 · Thanks</span>
+          </button>
+
+          <button class="op-gift op-gift-blue" type="button" data-gift-index="2" aria-label="Open Gift 3 letter">
+            <span class="op-box" aria-hidden="true">
+              <span class="op-box-lid">
+                <span class="op-box-bow"></span>
+              </span>
+              <span class="op-box-base">
+                <span class="op-box-ribbon-v"></span>
+                <span class="op-box-ribbon-h"></span>
+              </span>
+            </span>
+            <span class="op-gift-num" aria-hidden="true">03</span>
+            <span class="op-gift-label">Gift 3 · 2027</span>
+          </button>
+        </div>
+        <p class="op-gifts-hint" id="op-gifts-hint">
+          Could you please tap each gift Santa brought to you po and to pop the lid &amp; read its letter · 0 of 3 opened
+        </p>
+      </div>
+    </section>
+
+    <!-- Animated Gift Letter Glass Modal -->
+    <div id="gift-letter-modal" class="glass-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gl-modal-title">
+      <div class="glass-modal-backdrop" data-close-gift-letter></div>
+      <div class="glass-modal-card" id="gift-letter-card">
+        <button id="gl-close-btn" class="modal-close-btn" type="button" aria-label="Close letter">×</button>
+        <p class="modal-kicker" id="gl-kicker">Santa's Gift 1 of 3</p>
+        <h3 class="modal-title" id="gl-modal-title">A Wish of Warmth &amp; Joy</h3>
+        <div class="gl-divider" aria-hidden="true"></div>
+        <div class="gl-body" id="gl-body"></div>
+        <p class="gl-sign" id="gl-sign">With gratitude, Your Student, Emelyn! </p>
+        <div class="modal-actions">
+          <button id="gl-next-btn" class="btn-luxury-primary" type="button">Open Next Gift</button>
+          <button id="gl-done-btn" class="btn-luxury-ghost" type="button" data-close-gift-letter>Back to Tree</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Experience -->
+    <main id="wonderland-main" class="wonderland-main">
+      <!-- ===================================================
+           2. SANTA'S ARRIVAL — REAL 3D SLEIGH & REINDEER
+           =================================================== -->
+      <section id="santa-scene" class="section stage-section santa-section" data-scene="santa">
+        <div class="container stage-frame-bottom">
+          <div class="cinema-panel centered-copy">
+            <p class="section-kicker" data-content="santa.kicker">A Special Christmas Delivery</p>
+            <h2 class="section-heading" data-content="santa.heading">
+              Ho! Ho! Ho! Santa has something for you, Sir!
+            </h2>
+            <p class="section-lead" data-content="santa.lead">
+              Santa brought something for you, Sir!
+            </p>
+            <button id="see-gift-btn" class="btn-luxury-primary" type="button">
+              See What Santa Brought!
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NO-SCROLL POPUP: SANTA'S GIFT BOX & INSTANT MESSAGE -->
+      <div id="santa-popup-modal" class="glass-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sp-title">
+        <div class="glass-modal-backdrop" data-close-santa-popup></div>
+        <div class="glass-modal-card" id="santa-popup-card">
+          <button id="sp-close-btn" class="modal-close-btn" type="button" aria-label="Close Santa surprise">×</button>
+          <p class="modal-kicker" id="sp-kicker">Ho! Ho! Ho! Special Delivery</p>
+          <h3 class="modal-title" id="sp-title">Santa Dropped a Gift for You!</h3>
+
+          <div class="sp-stage">
+            <div class="sp-confetti-layer" id="sp-confetti" aria-hidden="true"></div>
+            <button id="sp-gift-btn" class="sp-velvet-gift" type="button" aria-label="Open Santa's surprise gift box">
+              <span class="sp-glow" aria-hidden="true"></span>
+              <span class="sp-lid" aria-hidden="true">
+                <span class="sp-bow-l"></span>
+                <span class="sp-bow-r"></span>
+              </span>
+              <span class="sp-base" aria-hidden="true">
+                <span class="sp-ribbon-v"></span>
+                <span class="sp-ribbon-h"></span>
+              </span>
+            </button>
+          </div>
+
+          <p class="sp-prompt" id="sp-prompt">Tap the gift box right here to pop it open!</p>
+
+          <div class="sp-message-box" id="sp-message-box" hidden>
+            <p class="sp-message-quote" id="sp-message-quote">
+              “Hello, Sir Dee! May season bring you peace, joy, warm laughter, and a restful pause from every busy day. You deserve every bit of happiness this Christmas!”
+            </p>
+            <p class="sp-message-sign" id="sp-message-sign">— With gratitude, Your Student, Emelyn! ♡</p>
+          </div>
+
+          <div class="modal-actions">
+            <button id="sp-action-btn" class="btn-luxury-primary" type="button">Open the Gift Box</button>
+            <button id="sp-continue-btn" class="btn-luxury-ghost" type="button" hidden>Continue Exploring</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================
+           3. INTERACTIVE 3D BURGUNDY VELVET GIFT BOX
+           =================================================== -->
+      <section id="gift-scene" class="section stage-section gift-section" data-scene="gift">
+        <div class="container gift-overlay-layout">
+          <div class="gift-spacer" aria-hidden="true"></div>
+          <div class="cinema-panel gift-copy">
+            <p class="section-kicker">Interactive Present</p>
+            <h2 class="section-heading" data-content="gift.heading">
+              A Christmas Gift Just for You, Sir!
+            </h2>
+            <p class="section-prose" data-content="gift.hint">
+              Could you please tap the burgundy box or the button below to untie the ribbon and unveil your holiday greeting po.
+            </p>
+            <button id="open-gift-cta" class="btn-luxury-primary" type="button">
+              Open Your Christmas Message
+            </button>
+          </div>
+        </div>
+
+        <!-- NO-SCROLL POPUP: BIG 3D GIFT BOX MESSAGE -->
+        <div id="big-gift-popup-modal" class="glass-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bg-title">
+          <div class="glass-modal-backdrop" data-close-big-gift-popup></div>
+          <div class="glass-modal-card" id="big-gift-popup-card">
+            <button id="bg-close-btn" class="modal-close-btn" type="button" aria-label="Close gift message">×</button>
+            <div class="sp-confetti-layer" id="bg-confetti" aria-hidden="true"></div>
+            <p class="modal-kicker">A Christmas Gift for You</p>
+            <h3 class="modal-title" id="bg-title">A Special Message Inside!</h3>
+            <div class="gl-divider" aria-hidden="true"></div>
+            <div class="sp-message-box">
+              <p class="sp-message-quote" id="bg-message-quote" data-content="gift.revealedMessage">
+                Wishing you a Christmas filled with happy moments, good food, laughter, and some well-deserved rest. Thank you for everything, Sir!
+              </p>
+              <p class="sp-message-sign" id="bg-message-sign">— With gratitude, Your Student, Emelyn! ♡</p>
+            </div>
+            <div class="modal-actions">
+              <button id="bg-continue-btn" class="btn-luxury-primary" type="button">Continue to Greeting</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           4. CHRISTMAS GREETING
+           =================================================== -->
+      <section id="greeting-scene" class="section greeting-section" data-scene="greeting">
+        <div class="container centered-copy narrow-copy">
+          <div class="cinema-panel editorial-panel">
+            <p class="section-kicker">Season's Greetings</p>
+            <h2 class="section-heading" data-content="greeting.heading">
+              Merry Christmas, Sir Denmark! 🎄
+            </h2>
+            <div class="gl-divider" aria-hidden="true"></div>
+            <div class="editorial-prose" id="greeting-body">
+              <p>
+                Since it's Christmas, Sir, I just wanted to send you a little greeting and let you know that you are appreciated.
+              </p>
+              <p>
+                I hope you get to enjoy this holiday with the people who matter most to you. Take some time to relax, enjoy good food, and forget about all the busy days for a while.
+              </p>
+              <p>
+                You deserve a peaceful and happy Christmas, Sir. I hope this season gives you plenty of reasons to smile!
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           5. APPRECIATION LETTER (WAX SEAL + STAR NG PASKO)
+           =================================================== -->
+      <section id="letter-scene" class="section letter-section" data-scene="letter">
+        <div class="container centered-copy">
+          <h2 class="section-heading" data-content="letter.heading">
+            A Little Note of Appreciation
+          </h2>
+
+          <div class="envelope-wrapper" id="envelope-wrapper">
+            <div class="envelope-3d" id="envelope-3d">
+              <div class="envelope-back"></div>
+
+              <article class="letter-sheet" id="letter-sheet" aria-label="Appreciation letter">
+                <p class="letter-salutation">Dear Sir Denmark,</p>
+                <div class="letter-body" id="letter-body">
+                  <p>
+                    Before the year ends, Sir, thank you for being part of our journey as students.
+                  </p>
+                  <p>
+                    We truly appreciate your patience, guidance, and all the effort you put into teaching us.
+                  </p>
+                  <p>
+                    Thank you for the lessons and memories — I hope you get to rest and enjoy the holidays, Sir!
+                  </p>
+                </div>
+                <p class="letter-closing" data-content="letter.closing">
+                  With appreciation,<br />
+                  <span>Your Student, Emelyn! ♡</span>
+                </p>
+              </article>
+
+              <div class="envelope-front"></div>
+              <div class="envelope-flap" id="envelope-flap"></div>
+
+              <button
+                id="open-letter-btn"
+                class="wax-seal-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="letter-sheet"
+                aria-label="Open the appreciation letter and play Star Ng Pasko"
+              >
+                <span class="wax-seal-mark" aria-hidden="true">♡</span>
+              </button>
+            </div>
+
+            <div class="letter-controls">
+              <button id="toggle-letter-cta" class="btn-luxury-primary" type="button">
+                Open the Letter
+              </button>
+              <a href="#ornaments-scene" class="text-link-gold">Explore the ornaments</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           6. 3D CHRISTMAS TREE — CLICKABLE GLASS ORNAMENTS
+           =================================================== -->
+      <section id="ornaments-scene" class="section stage-section ornaments-section" data-scene="ornaments">
+        <div class="container ornaments-overlay-layout">
+          <div class="ornament-viewport-hint" aria-hidden="true"></div>
+
+          <div class="cinema-panel ornaments-copy">
+            <h2 class="section-heading" data-content="ornaments.heading">
+              Little Messages on the Christmas Tree
+            </h2>
+            <p class="ornament-progress" id="ornament-progress">0 of 6 notes discovered</p>
+
+            <!-- Accessible direct-select buttons synced with the 3D blown-glass ornaments -->
+            <div id="ornaments-layer" class="ornament-swatch-bar" aria-label="Select a Christmas tree ornament"></div>
+
+            <div class="ornament-reveal-card" id="ornament-reveal-card" aria-live="polite">
+              <p class="ornament-reveal-label" id="ornament-reveal-label">Tap an ornament</p>
+              <p class="ornament-reveal-text" id="ornament-reveal-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Glass Ornament Message Modal -->
+        <div id="ornament-popup-modal" class="glass-modal" hidden role="dialog" aria-modal="true" aria-labelledby="op-kicker">
+          <div class="glass-modal-backdrop" data-close-ornament-popup></div>
+          <div class="glass-modal-card ornament-popup-card" id="ornament-popup-card">
+            <button id="op-close-btn" class="modal-close-btn" type="button" aria-label="Close ornament message">×</button>
+            <div class="op-confetti-layer" id="op-confetti" aria-hidden="true"></div>
+
+            <div class="op-bauble-wrap" aria-hidden="true">
+              <span class="op-bauble-string"></span>
+              <span class="op-bauble-cap"></span>
+              <span class="op-bauble" id="op-bauble"></span>
+            </div>
+
+            <p class="modal-kicker" id="op-kicker">Ornament Note 1 of 6</p>
+            <p class="op-message" id="op-message">
+              “Thank you for inspiring us to keep learning.”
+            </p>
+            <p class="op-progress" id="op-progress">1 of 6 notes discovered</p>
+
+            <div class="modal-actions">
+              <button id="op-prev-btn" class="btn-luxury-ghost op-nav-btn" type="button" aria-label="Previous ornament message">← Prev</button>
+              <button id="op-next-btn" class="btn-luxury-primary op-nav-btn" type="button" aria-label="Next ornament message">Next →</button>
+            </div>
+            <button id="op-back-btn" class="op-back-link" type="button">Back to the tree</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           7. PHOTO GALLERY — CHRISTMAS MEMORY EXHIBITION
+           =================================================== -->
+      <section id="photos-scene" class="section photos-section" data-scene="photos">
+        <div class="container">
+          <div class="centered-copy narrow-copy">
+            <h2 class="section-heading" data-content="photos.heading">
+              Memories We Made Along the Way
+            </h2>
+          </div>
+
+          <div id="photo-grid" class="exhibition-grid" aria-label="Memory photo gallery"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           8. VIDEO TRIBUTE — PRIVATE SCREENING
+           =================================================== -->
+      <section id="videos-scene" class="section videos-section" data-scene="videos">
+        <div class="container">
+          <div class="centered-copy narrow-copy">
+            <h2 class="section-heading" data-content="videos.heading">
+              Could you please watch the vid, sir?
+            </h2>
+          </div>
+
+          <div id="video-grid" class="cinema-video-grid"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           9. CHRISTMAS WISHES
+           =================================================== -->
+      <section id="wishes-scene" class="section wishes-section" data-scene="wishes">
+        <div class="container centered-copy narrow-copy">
+          <div class="cinema-panel editorial-panel">
+            <p class="section-kicker">With Warmth &amp; Peace</p>
+            <h2 class="section-heading" data-content="wishes.heading">
+              My Christmas Wish for You, Sir
+            </h2>
+            <div class="gl-divider" aria-hidden="true"></div>
+            <div class="wishes-script" id="wishes-body">
+              <p>
+                I hope you get to spend Christmas doing the things you enjoy, surrounded by people who make you happy.
+              </p>
+              <p>
+                May you have enough time to rest, enjoy your favorite food, and make new memories with your loved ones.
+              </p>
+              <p>
+                And most importantly, Sir, I hope you always remember that your efforts as a teacher are appreciated. Thank you!
+              </p>
+              <p class="wishes-finale">Have a wonderful Christmas, Sir! 🎄</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           10. CHRISTMAS TO NEW YEAR 2027 TRANSITION
+           =================================================== -->
+      <section id="transition-scene" class="section stage-section transition-section" data-scene="transition">
+        <div class="container centered-copy narrow-copy">
+          <div class="cinema-panel editorial-panel transition-panel">
+            <p class="transition-line-1" data-content="transition.line1">
+              But wait, Christmas isn't the only thing we're celebrating...
+            </p>
+            <h2 class="transition-heading" data-content="transition.heading">
+              I just wanted to greet you an early Happy New Year, Sir!
+            </h2>
+            <div id="ny-countdown" class="ny-countdown" hidden aria-live="assertive">3</div>
+            <button id="launch-celebration-btn" class="btn-luxury-primary" type="button">
+              Begin the 2027 Fireworks
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           11. NEW YEAR 2027 FIREWORKS FINALE
+           =================================================== -->
+      <section id="fireworks-scene" class="fireworks-section" data-scene="fireworks" aria-label="New Year 2027 fireworks celebration">
+        <!-- 2D Fireworks Canvas fallback (active only if WebGL unavailable) -->
+        <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+        <div class="fireworks-overlay">
+          <p class="fireworks-kicker">Midnight Celebration</p>
+          <h2 class="fireworks-title" data-content="fireworks.title">
+            HAPPY NEW YEAR 2027!
+          </h2>
+          <p class="fireworks-subtitle" data-content="fireworks.subtitle">
+            Here's to another year of new beginnings
+          </p>
+          <div class="fireworks-controls">
+            <button id="fireworks-finale-btn" class="btn-luxury-primary" type="button">
+              Launch Finale
+            </button>
+            <button id="fireworks-mute-btn" class="btn-luxury-ghost" type="button" aria-pressed="false">
+              Mute Fireworks
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           12. NEW YEAR 2027 MESSAGE
+           =================================================== -->
+      <section id="newyear-message" class="section newyear-message-section" data-scene="newyear">
+        <div class="container centered-copy narrow-copy">
+          <div class="cinema-panel editorial-panel">
+            <p class="section-kicker">Looking Ahead</p>
+            <h2 class="section-heading" data-content="newyear.heading">
+              Wishing You a Wonderful 2027, Sir!
+            </h2>
+            <div class="gl-divider" aria-hidden="true"></div>
+            <div class="editorial-prose" id="newyear-body">
+              <p>
+                I hope this new year brings you good health, happiness, and success in everything you do, Sir.
+              </p>
+              <p>
+                May you have more opportunities to grow, more moments to be proud of, and more time to enjoy life outside work.
+              </p>
+              <p>
+                I also hope that all your plans and goals for this year turn out well. You deserve a year filled with good things, Sir!
+              </p>
+              <p>Cheers to a fresh start and another year of possibilities. Happy New Year, Sir!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           13. FINAL CLOSING SCENE
+           =================================================== -->
+      <section id="closing-scene" class="section closing-section" data-scene="closing">
+        <div class="container centered-copy narrow-copy">
+          <div class="cinema-panel closing-letter-panel">
+            <div class="closing-star-emblem" aria-hidden="true">
+              <svg viewBox="0 0 84 84" width="60" height="60" fill="none">
+                <path d="M42 4 L47 37 L80 42 L47 47 L42 80 L37 47 L4 42 L37 37 Z" fill="#F0CC7A" />
+                <path d="M42 20 L44.5 39.5 L64 42 L44.5 44.5 L42 64 L39.5 44.5 L20 42 L39.5 39.5 Z" fill="#FFFFFF" />
+              </svg>
+            </div>
+
+            <div class="editorial-prose" id="closing-body">
+              <p>As this year comes to an end, Sir, thank you for being part of our experiences and memories.</p>
+              <p>
+                We may move on to new lessons, but the things we learn from you po, bisan among first impression nimo, Sir kay isog haha pero dili diay haha and those are something we can carry with us.
+              </p>
+              <p class="closing-highlight">
+                Merry Christmas and an Early Happy New Year, Sir Denmark! 🎄✨
+              </p>
+            </div>
+
+            <p class="closing-signature" id="closing-signature">
+              Once again, thank you for everything, Sir!<br />
+              <span>Your Student, Emelyn! ♡</span>
+            </p>
+
+            <button id="replay-btn" class="btn-luxury-primary" type="button">
+              Replay the Christmas Magic
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Made by Emelyn Yase</p>
+      </div>
+    </footer>
+
+    <!-- Floating Music Player -->
+    <aside id="music-player" class="music-player is-hidden" aria-label="Background music player">
+      <audio id="bgm-audio" preload="metadata" loop>
+        <source id="bgm-source" src="./assets/audio/star-ng-pasko.mp3" type="audio/mpeg" />
+      </audio>
+
+      <button
+        id="music-play-btn"
+        class="music-play-btn"
+        type="button"
+        aria-label="Play Star Ng Pasko"
+        aria-pressed="false"
+      >
+        <span class="icon-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        <span class="icon-pause" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+        </span>
+      </button>
+
+      <div class="music-meta">
+        <div class="music-title-row">
+          <span class="music-track-title" id="music-track-title">Star Ng Pasko</span>
+          <span class="music-eq" id="music-eq" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+        </div>
+        <span class="music-status" id="music-status">Amber Davis · Opens with letter</span>
+      </div>
+
+      <label class="music-volume-wrap" aria-label="Background music volume">
+        <input id="music-volume" type="range" min="0" max="1" step="0.02" value="0.65" />
+      </label>
+
+      <button id="music-collapse-btn" class="music-collapse-btn" type="button" aria-label="Toggle music player size" aria-expanded="true">
+        <span aria-hidden="true">×</span>
+      </button>
+    </aside>
+
+    <!-- Exhibition Photo Lightbox Modal -->
+    <div id="lightbox-modal" class="lightbox-modal" hidden role="dialog" aria-modal="true" aria-label="Photograph viewer">
+      <div class="lightbox-backdrop" data-close-lightbox></div>
+      <div class="lightbox-dialog">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close photograph viewer">×</button>
+        <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photograph">‹</button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+          <figcaption id="lightbox-caption"></figcaption>
+        </figure>
+        <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photograph">›</button>
+      </div>
+    </div>
+
+    <script type="module" src="./wonderland3d.js"></script>
+    <script src="./script.js" defer></script>
+  </body>
+</html>

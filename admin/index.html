@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Studio · A Christmas Wonderland</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050a15;
+        --panel: #0c1628;
+        --border: rgba(216, 189, 145, 0.24);
+        --gold: #d8bd91;
+        --gold-bright: #ffd978;
+        --burgundy: #781f36;
+        --text: #f8f9fc;
+        --muted: rgba(255, 255, 255, 0.68);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", sans-serif;
+        line-height: 1.6;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        border-bottom: 1px solid var(--border);
+        background: rgba(5, 10, 21, 0.92);
+      }
+      header h1 {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: 1.25rem;
+        color: var(--gold);
+      }
+      .wrap {
+        width: min(980px, calc(100% - 2rem));
+        margin: 2rem auto 4rem;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .panel h2 {
+        margin: 0 0 0.75rem;
+        font-family: "Playfair Display", serif;
+        font-size: 1.35rem;
+        color: var(--gold-bright);
+      }
+      .notice {
+        padding: 1rem 1.25rem;
+        border-radius: 8px;
+        background: rgba(120, 31, 54, 0.24);
+        border: 1px solid rgba(255, 217, 120, 0.3);
+        color: #f4e6c7;
+        font-size: 0.92rem;
+        margin-bottom: 1.25rem;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--gold);
+        margin: 0.9rem 0 0.3rem;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        padding: 0.65rem 0.8rem;
+        background: #060d1b;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font: inherit;
+        font-size: 0.92rem;
+      }
+      textarea { min-height: 82px; resize: vertical; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1rem; }
+      button, .btn-link {
+        padding: 0.6rem 1.25rem;
+        border-radius: 6px;
+        border: 1px solid var(--gold);
+        background: transparent;
+        color: var(--gold-bright);
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button.primary {
+        background: linear-gradient(135deg, #f3d284, #c9a362);
+        color: #161108;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      button.danger {
+        border-color: #d96b7e;
+        color: #f3a6b4;
+      }
+      .media-item {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.85rem;
+        border: 1px solid rgba(216, 189, 145, 0.16);
+        border-radius: 8px;
+        margin-top: 0.75rem;
+        background: #071020;
+      }
+      .media-item img {
+        width: 96px;
+        height: 76px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .status { font-size: 0.88rem; color: var(--gold-bright); margin-top: 0.75rem; }
+      [hidden] { display: none !important; }
+      @media (max-width: 640px) {
+        .media-item { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Wonderland Admin Studio</h1>
+      <div class="row" style="margin:0">
+        <a class="btn-link" href="../">View Public Site</a>
+        <button id="signout-btn" hidden type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Connection Status Notice -->
+      <div id="setup-notice" class="notice" hidden>
+        <strong>Supabase is not yet connected.</strong> To enable private sign-in and permanent cloud uploads on GitHub Pages, add your public Supabase URL and Anon Key to <code>config.json</code> following <code>SETUP_GUIDE.md</code>. You can still edit everything below and download the updated <code>content.json</code> to commit to your repository.
+      </div>
+
+      <!-- Real Supabase Auth Sign-In Panel (shown when Supabase configured & signed out) -->
+      <section id="login-panel" class="panel" hidden>
+        <h2>Private Sign In</h2>
+        <p style="color: var(--muted); margin: 0 0 0.5rem;">Sign in with your Supabase admin account to upload media and publish changes live.</p>
+        <form id="login-form">
+          <label for="email">Admin Email</label>
+          <input id="email" type="email" required autocomplete="username" />
+          <label for="password">Password</label>
+          <input id="password" type="password" required autocomplete="current-password" />
+          <div class="row">
+            <button class="primary" type="submit">Sign In</button>
+          </div>
+          <p id="login-status" class="status"></p>
+        </form>
+      </section>
+
+      <!-- Editor Workspace -->
+      <div id="editor-workspace" hidden>
+        <section class="panel">
+          <h2>Opening, Greeting &amp; Letter</h2>
+          <label>Opening Title</label>
+          <input data-field="opening.title" type="text" />
+          <label>Opening Line 1</label>
+          <input data-field="opening.line1" type="text" />
+          <label>Opening Line 2</label>
+          <input data-field="opening.line2" type="text" />
+          <label>Greeting Heading</label>
+          <input data-field="greeting.heading" type="text" />
+          <label>Greeting Paragraphs (one paragraph per line)</label>
+          <textarea id="greeting-paras"></textarea>
+          <label>Letter Heading</label>
+          <input data-field="letter.heading" type="text" />
+          <label>Appreciation Letter Body (one paragraph per line)</label>
+          <textarea id="letter-paras" style="min-height:130px"></textarea>
+          <label>Letter Signature Name</label>
+          <input data-field="letter.signatureName" type="text" />
+        </section>
+
+        <section class="panel">
+          <h2>Ornament Messages (6 notes, one per line)</h2>
+          <textarea id="ornament-msgs" style="min-height:130px"></textarea>
+        </section>
+
+        <section class="panel">
+          <h2>New Year 2027 &amp; Final Signature</h2>
+          <label>Fireworks Main Title</label>
+          <input data-field="fireworks.title" type="text" />
+          <label>New Year Heading</label>
+          <input data-field="newyear.heading" type="text" />
+          <label>New Year Message (one paragraph per line)</label>
+          <textarea id="newyear-paras" style="min-height:110px"></textarea>
+          <label>Closing Signature Lead</label>
+          <input data-field="closing.signatureLead" type="text" />
+          <label>Closing Signature Name</label>
+          <input data-field="closing.signatureName" type="text" />
+        </section>
+
+        <section class="panel">
+          <h2>Photo Gallery</h2>
+          <div id="photos-list"></div>
+          <div class="row" id="photo-upload-row" hidden>
+            <input id="photo-file-input" type="file" accept="image/*" multiple />
+            <button id="upload-photo-btn" type="button">Upload to Storage</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Video Gallery</h2>
+          <div id="videos-list"></div>
+          <div class="row" id="video-upload-row" hidden>
+            <input id="video-file-input" type="file" accept="video/mp4,video/webm" />
+            <button id="upload-video-btn" type="button">Upload Video to Storage</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Background Music</h2>
+          <label>Displayed Track Title</label>
+          <input data-field="music.title" type="text" />
+          <label>Artist Subtitle</label>
+          <input data-field="music.artist" type="text" />
+          <label>Audio Source Path or URL</label>
+          <input data-field="music.src" type="text" />
+          <div class="row">
+            <audio id="music-preview" controls preload="metadata" style="max-width:100%"></audio>
+          </div>
+          <div class="row" id="music-upload-row" hidden>
+            <input id="music-file-input" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg" />
+            <button id="upload-music-btn" type="button">Replace Track in Storage</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Save &amp; Publish</h2>
+          <div class="row">
+            <button id="publish-supabase-btn" class="primary" type="button" hidden>Publish Live to Supabase</button>
+            <button id="export-json-btn" type="button">Download content.json</button>
+            <button id="reload-btn" type="button">Cancel Changes</button>
+          </div>
+          <p id="save-status" class="status"></p>
+        </section>
+      </div>
+    </main>
+
+    <script type="module">
+      let cfg = {};
+      let content = {};
+      let supabase = null;
+
+      const $ = (id) => document.getElementById(id);
+      const getPath = (obj, path) => path.split(".").reduce((o, k) => (o ? o[k] : ""), obj);
+      const setPath = (obj, path, val) => {
+        const parts = path.split(".");
+        let cur = obj;
+        while (parts.length > 1) {
+          const p = parts.shift();
+          cur[p] = cur[p] || {};
+          cur = cur[p];
+        }
+        cur[parts[0]] = val;
+      };
+
+      async function loadConfigAndContent() {
+        try { cfg = await (await fetch("../config.json", { cache: "no-store" })).json(); } catch {}
+        try { content = await (await fetch("../content.json", { cache: "no-store" })).json(); } catch {}
+
+        if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
+          const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+          supabase = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session) {
+            await loadPublishedFromSupabase();
+            showEditor(true);
+          } else {
+            $("login-panel").hidden = false;
+          }
+        } else {
+          $("setup-notice").hidden = false;
+          showEditor(false);
+        }
+      }
+
+      async function loadPublishedFromSupabase() {
+        const { data } = await supabase
+          .from(cfg.contentTable || "wonderland_content")
+          .select("payload")
+          .eq("id", "published")
+          .maybeSingle();
+        if (data && data.payload) content = data.payload;
+      }
+
+      function showEditor(isSupabaseAuthed) {
+        $("login-panel").hidden = true;
+        $("editor-workspace").hidden = false;
+        $("signout-btn").hidden = !isSupabaseAuthed;
+        $("publish-supabase-btn").hidden = !isSupabaseAuthed;
+        $("photo-upload-row").hidden = !isSupabaseAuthed;
+        $("video-upload-row").hidden = !isSupabaseAuthed;
+        $("music-upload-row").hidden = !isSupabaseAuthed;
+        populateForm();
+      }
+
+      function populateForm() {
+        document.querySelectorAll("[data-field]").forEach((el) => {
+          el.value = getPath(content, el.dataset.field) || "";
+        });
+        $("greeting-paras").value = (content.greeting?.paragraphs || []).join("\n");
+        $("letter-paras").value = (content.letter?.paragraphs || []).join("\n");
+        $("ornament-msgs").value = (content.ornaments?.messages || []).join("\n");
+        $("newyear-paras").value = (content.newyear?.paragraphs || []).join("\n");
+
+        const musicSrc = content.music?.src || "";
+        $("music-preview").src = musicSrc.startsWith("./") ? "../" + musicSrc.slice(2) : musicSrc;
+
+        renderPhotosList();
+        renderVideosList();
+      }
+
+      function collectForm() {
+        document.querySelectorAll("[data-field]").forEach((el) => {
+          setPath(content, el.dataset.field, el.value);
+        });
+        content.greeting.paragraphs = $("greeting-paras").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        content.letter.paragraphs = $("letter-paras").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        content.ornaments.messages = $("ornament-msgs").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        content.newyear.paragraphs = $("newyear-paras").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      }
+
+      function renderPhotosList() {
+        const box = $("photos-list");
+        box.innerHTML = "";
+        (content.photos?.items || []).forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "media-item";
+          const img = document.createElement("img");
+          img.src = item.src.startsWith("./") ? "../" + item.src.slice(2) : item.src;
+          img.alt = item.alt || "Photo";
+
+          const fields = document.createElement("div");
+          const cap = document.createElement("input");
+          cap.type = "text";
+          cap.value = item.caption || "";
+          cap.placeholder = "Caption";
+          cap.addEventListener("input", () => { item.caption = cap.value; });
+          fields.appendChild(cap);
+
+          const btns = document.createElement("div");
+          btns.className = "row";
+          btns.style.marginTop = "0";
+          const up = document.createElement("button");
+          up.textContent = "↑";
+          up.disabled = idx === 0;
+          up.onclick = () => {
+            const arr = content.photos.items;
+            [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            renderPhotosList();
+          };
+          const del = document.createElement("button");
+          del.textContent = "Remove";
+          del.className = "danger";
+          del.onclick = () => {
+            content.photos.items.splice(idx, 1);
+            renderPhotosList();
+          };
+          btns.append(up, del);
+
+          row.append(img, fields, btns);
+          box.appendChild(row);
+        });
+      }
+
+      function renderVideosList() {
+        const box = $("videos-list");
+        box.innerHTML = "";
+        (content.videos?.items || []).forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "media-item";
+          row.style.gridTemplateColumns = "1fr auto";
+          const fields = document.createElement("div");
+          const t = document.createElement("input");
+          t.type = "text";
+          t.value = item.title || "";
+          t.placeholder = "Video title";
+          t.oninput = () => { item.title = t.value; };
+          const c = document.createElement("input");
+          c.type = "text";
+          c.style.marginTop = "0.5rem";
+          c.value = item.caption || "";
+          c.placeholder = "Video caption";
+          c.oninput = () => { item.caption = c.value; };
+          fields.append(t, c);
+
+          const del = document.createElement("button");
+          del.textContent = "Delete";
+          del.className = "danger";
+          del.onclick = () => {
+            content.videos.items.splice(idx, 1);
+            renderVideosList();
+          };
+          row.append(fields, del);
+          box.appendChild(row);
+        });
+      }
+
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("login-status").textContent = "Signing in...";
+        const { error } = await supabase.auth.signInWithPassword({
+          email: $("email").value,
+          password: $("password").value
+        });
+        if (error) {
+          $("login-status").textContent = error.message;
+          return;
+        }
+        await loadPublishedFromSupabase();
+        showEditor(true);
+      });
+
+      $("signout-btn").addEventListener("click", async () => {
+        if (supabase) await supabase.auth.signOut();
+        window.location.reload();
+      });
+
+      async function uploadToBucket(file, folder) {
+        const bucket = cfg.storageBucket || "wonderland-media";
+        const path = `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
+        if (error) throw error;
+        return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+      }
+
+      $("upload-photo-btn").addEventListener("click", async () => {
+        const files = $("photo-file-input").files;
+        if (!files || !files.length) return;
+        $("save-status").textContent = "Uploading photos...";
+        for (const f of files) {
+          const url = await uploadToBucket(f, "photos");
+          content.photos.items.push({ src: url, alt: f.name, caption: "New holiday memory" });
+        }
+        renderPhotosList();
+        $("save-status").textContent = "Photos uploaded. Click Publish Live to save.";
+      });
+
+      $("upload-video-btn").addEventListener("click", async () => {
+        const file = $("video-file-input").files?.[0];
+        if (!file) return;
+        $("save-status").textContent = "Uploading video...";
+        const url = await uploadToBucket(file, "videos");
+        content.videos.items.push({ src: url, title: file.name, caption: "", orientation: "portrait" });
+        renderVideosList();
+        $("save-status").textContent = "Video uploaded. Click Publish Live to save.";
+      });
+
+      $("upload-music-btn").addEventListener("click", async () => {
+        const file = $("music-file-input").files?.[0];
+        if (!file) return;
+        $("save-status").textContent = "Uploading audio track...";
+        const url = await uploadToBucket(file, "music");
+        content.music.src = url;
+        populateForm();
+        $("save-status").textContent = "Music uploaded. Click Publish Live to save.";
+      });
+
+      $("publish-supabase-btn").addEventListener("click", async () => {
+        collectForm();
+        $("save-status").textContent = "Publishing...";
+        const { error } = await supabase
+          .from(cfg.contentTable || "wonderland_content")
+          .upsert({ id: "published", payload: content, updated_at: new Date().toISOString() });
+        $("save-status").textContent = error ? error.message : "Published live to the visitor website!";
+      });
+
+      $("export-json-btn").addEventListener("click", () => {
+        collectForm();
+        const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "content.json";
+        a.click();
+        $("save-status").textContent = "Downloaded content.json — commit it to GitHub to publish.";
+      });
+
+      $("reload-btn").addEventListener("click", () => loadConfigAndContent());
+
+      loadConfigAndContent();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "contentTable": "wonderland_content",
+  "storageBucket": "wonderland-media"
+}

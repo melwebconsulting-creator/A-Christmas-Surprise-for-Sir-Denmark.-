@@ -1,0 +1,6 @@
+{
+  "name": "A Christmas Wonderland",
+  "description": "An interactive Christmas and New Year 2027 appreciation website dedicated to our instructor, featuring a 3D holiday village, Santa's sleigh, interactive gift box, appreciation letter with Star Ng Pasko music, photo and video galleries, and New Year fireworks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

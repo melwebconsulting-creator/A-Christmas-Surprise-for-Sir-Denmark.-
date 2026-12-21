@@ -766,6 +766,7 @@
      ---------------------------------------------------------- */
   let heroGiftOpen = false;
   const openGiftCta = $("open-gift-cta");
+  const bigGiftBoxBtn = $("big-gift-box-btn");
   const bigGiftPopupModal = $("big-gift-popup-modal");
   const bgCloseBtn = $("bg-close-btn");
   const bgContinueBtn = $("bg-continue-btn");
@@ -775,6 +776,7 @@
 
   function setHeroGiftOpen(nextOpen) {
     heroGiftOpen = nextOpen;
+    if (bigGiftBoxBtn) bigGiftBoxBtn.classList.toggle("is-open", heroGiftOpen);
     if (window.Wonderland3D && window.Wonderland3D.setGiftOpen) {
       window.Wonderland3D.setGiftOpen(heroGiftOpen);
     }
@@ -808,6 +810,9 @@
 
   if (openGiftCta) {
     openGiftCta.addEventListener("click", () => setHeroGiftOpen(true));
+  }
+  if (bigGiftBoxBtn) {
+    bigGiftBoxBtn.addEventListener("click", () => setHeroGiftOpen(true));
   }
   if (bgCloseBtn) {
     bgCloseBtn.addEventListener("click", () => setHeroGiftOpen(false));
@@ -1183,6 +1188,8 @@
   /* ----------------------------------------------------------
      SCROLL -> 3D SCENE CHOREOGRAPHY OBSERVER
      ---------------------------------------------------------- */
+  let currentScene = "opening";
+
   function initSceneObserver() {
     const sections = document.querySelectorAll("[data-scene]");
     const obs = new IntersectionObserver(
@@ -1193,8 +1200,11 @@
             best = entry;
           }
         });
-        if (best && window.Wonderland3D && window.Wonderland3D.setScene) {
-          window.Wonderland3D.setScene(best.target.getAttribute("data-scene"));
+        if (best) {
+          currentScene = best.target.getAttribute("data-scene") || "opening";
+          if (window.Wonderland3D && window.Wonderland3D.setScene) {
+            window.Wonderland3D.setScene(currentScene);
+          }
         }
       },
       { threshold: [0.3, 0.55, 0.8] }
@@ -1235,25 +1245,31 @@
       };
       resize();
       window.addEventListener("resize", resize);
-      const flakes = Array.from({ length: IS_MOBILE ? 45 : 90 }, () => ({
+      const flakes = Array.from({ length: IS_MOBILE ? 55 : 115 }, () => ({
         x: Math.random() * snowC.width,
         y: Math.random() * snowC.height,
-        r: 1 + Math.random() * 2.2,
-        s: 0.4 + Math.random() * 1.1
+        r: 1.1 + Math.random() * 2.8,
+        s: 0.45 + Math.random() * 1.25,
+        d: Math.random() * Math.PI * 2
       }));
+      let tick = 0;
       const drawSnow = () => {
+        tick += 0.015;
         ctx.clearRect(0, 0, snowC.width, snowC.height);
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
         flakes.forEach((f) => {
           f.y += f.s;
-          if (f.y > snowC.height) { f.y = -4; f.x = Math.random() * snowC.width; }
+          f.x += Math.sin(tick + f.d) * 0.45;
+          if (f.y > snowC.height + 6) { f.y = -6; f.x = Math.random() * snowC.width; }
+          if (f.x > snowC.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowC.width + 6;
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fill();
         });
         requestAnimationFrame(drawSnow);
       };
-      drawSnow();
+      if (!REDUCED_MOTION) drawSnow();
     }
 
     const fwC = $("fireworks-canvas");
@@ -1262,27 +1278,50 @@
       const resize = () => { fwC.width = fwC.offsetWidth; fwC.height = fwC.offsetHeight; };
       resize();
       window.addEventListener("resize", resize);
-      const burst = () => {
-        const cx = fwC.width * (0.2 + Math.random() * 0.6);
-        const cy = fwC.height * (0.2 + Math.random() * 0.4);
-        for (let i = 0; i < 48; i++) {
-          const a = (Math.PI * 2 * i) / 48;
-          const sp = 1.5 + Math.random() * 3.5;
-          fallbackParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: 1, c: i % 2 === 0 ? "#f0cc7a" : "#b82e52" });
+      const fwPalettes = [
+        ["#ffd166", "#fff3b0"],
+        ["#ff3b64", "#4cc9f0"],
+        ["#2ee59d", "#ffd166"],
+        ["#ff85b3", "#ffffff"]
+      ];
+      const burst = (tx, ty) => {
+        const cx = typeof tx === "number" ? tx : fwC.width * (0.16 + Math.random() * 0.68);
+        const cy = typeof ty === "number" ? ty : fwC.height * (0.14 + Math.random() * 0.42);
+        const pal = fwPalettes[Math.floor(Math.random() * fwPalettes.length)];
+        const count = IS_MOBILE ? 44 : 68;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+          const sp = 1.6 + Math.random() * 4.2;
+          fallbackParticles.push({
+            x: cx, y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            a: 1,
+            r: 1.8 + Math.random() * 1.8,
+            c: i % 2 === 0 ? pal[0] : pal[1]
+          });
         }
         playFireworkPop();
       };
-      launchFallbackFinale = () => { for (let i = 0; i < 4; i++) setTimeout(burst, i * 280); };
+      fwC.parentElement.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        const rect = fwC.getBoundingClientRect();
+        burst(e.clientX - rect.left, e.clientY - rect.top);
+      });
+      launchFallbackFinale = () => { for (let i = 0; i < 6; i++) setTimeout(() => burst(), i * 260); };
+      let autoTick = 0;
       const drawFw = () => {
+        autoTick += 1;
+        if (currentScene === "fireworks" && autoTick % 82 === 0) burst();
         ctx.clearRect(0, 0, fwC.width, fwC.height);
         for (let i = fallbackParticles.length - 1; i >= 0; i--) {
           const p = fallbackParticles[i];
-          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.a -= 0.015;
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.988; p.vy += 0.042; p.a -= 0.013;
           if (p.a <= 0) { fallbackParticles.splice(i, 1); continue; }
           ctx.globalAlpha = p.a;
           ctx.fillStyle = p.c;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;

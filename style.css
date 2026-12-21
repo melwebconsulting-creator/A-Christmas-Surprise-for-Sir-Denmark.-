@@ -2091,9 +2091,285 @@ body.webgl-fallback #fireworks-canvas {
   .glass-modal-card,
   .balloon-wrap,
   .opening-garland .bulb,
-  .op-box {
+  .op-box,
+  .flying-santa,
+  .santa-hero-visual,
+  .big-gift-box-btn,
+  .tree-bulb {
     animation: none;
     opacity: 1;
     transform: none;
   }
+}
+
+/* ==========================================================
+   RESTORED FULL ILLUSTRATED CHRISTMAS WONDERLAND VISUALS
+   (Always visible, instant-loading on phone & laptop!)
+   ========================================================== */
+.sky-moon {
+  position: absolute;
+  top: clamp(6%, 9vh, 11%);
+  right: clamp(7%, 12vw, 15%);
+  width: clamp(66px, 8vw, 108px);
+  height: clamp(66px, 8vw, 108px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffdf2 0%, #ffe8a3 60%, #f5cb66 100%);
+  box-shadow:
+    0 0 42px 12px rgba(255, 224, 130, 0.52),
+    0 0 110px 30px rgba(255, 209, 102, 0.24);
+}
+
+.flying-santa {
+  position: absolute;
+  top: clamp(12%, 17vh, 22%);
+  left: -380px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(255, 209, 102, 0.4));
+  animation: santaFlyAcross 22s linear infinite;
+}
+
+@keyframes santaFlyAcross {
+  0%   { transform: translateX(0) translateY(0) rotate(-3deg); opacity: 0; }
+  8%   { opacity: 1; }
+  50%  { transform: translateX(calc(55vw + 190px)) translateY(-28px) rotate(2deg); opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translateX(calc(110vw + 420px)) translateY(-8px) rotate(-2deg); opacity: 0; }
+}
+
+.village-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(190px, 34vh, 340px);
+  display: block;
+  pointer-events: none;
+}
+
+/* Santa Scene Visual */
+.santa-hero-visual {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  filter: drop-shadow(0 12px 26px rgba(255, 209, 102, 0.35));
+  animation: santaBob 3.8s ease-in-out infinite;
+}
+
+.santa-panel {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+@keyframes santaBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+/* Big Interactive Glossy Red & Gold Gift Box (#gift-scene) */
+.gift-hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+.big-gift-box-btn {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  animation: bigGiftFloat 3.4s ease-in-out infinite;
+  transition: transform 0.25s var(--ease-cinema);
+}
+
+.big-gift-box-btn:hover {
+  transform: scale(1.06);
+}
+
+@keyframes bigGiftFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.bgb-glow {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.45) 0%, rgba(255, 59, 100, 0.22) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.bgb-base {
+  position: absolute;
+  bottom: 14px;
+  left: 26px;
+  right: 26px;
+  height: 126px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #f02d5e 0%, #b8153e 55%, #840d2a 100%);
+  border: 2px solid rgba(255, 224, 140, 0.65);
+  box-shadow: 0 24px 48px rgba(6, 14, 34, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.bgb-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  background: linear-gradient(90deg, #e5a928, #ffe08a, #e5a928);
+}
+
+.bgb-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 22px;
+  background: linear-gradient(180deg, #e5a928, #ffe08a, #e5a928);
+}
+
+.bgb-lid {
+  position: absolute;
+  top: 50px;
+  left: 16px;
+  right: 16px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #ff4772 0%, #cc1b47 65%, #991032 100%);
+  border: 2px solid rgba(255, 224, 140, 0.78);
+  box-shadow: 0 10px 22px rgba(6, 14, 34, 0.45);
+  transform-origin: left bottom;
+  transition: transform 0.55s var(--ease-cinema);
+}
+
+.bgb-lid-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  background: linear-gradient(90deg, #e5a928, #ffe08a, #e5a928);
+}
+
+.bgb-bow-l,
+.bgb-bow-r {
+  position: absolute;
+  top: -34px;
+  width: 54px;
+  height: 36px;
+  border-radius: 50% 50% 10% 50%;
+  border: 8px solid #ffd166;
+  background: rgba(255, 209, 102, 0.16);
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.45);
+}
+
+.bgb-bow-l { left: calc(50% - 52px); transform: rotate(-16deg); }
+.bgb-bow-r { left: calc(50% - 2px); transform: scaleX(-1) rotate(-16deg); }
+
+.bgb-bow-knot {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 20px;
+  border-radius: 8px;
+  background: #ffe08a;
+  border: 2px solid #b87a00;
+}
+
+.big-gift-box-btn:hover .bgb-lid,
+.big-gift-box-btn.is-open .bgb-lid {
+  transform: translateY(-22px) rotate(-18deg);
+}
+
+/* Lush Illustrated Christmas Tree with 6 Positioned Clickable Baubles */
+.illustrated-tree-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.illustrated-tree-wrap {
+  position: relative;
+  width: min(360px, 88vw);
+  aspect-ratio: 360 / 440;
+}
+
+.illustrated-tree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 18px 36px rgba(6, 18, 42, 0.55));
+}
+
+.tree-bulb {
+  animation: bulbTwinkle 1.8s ease-in-out infinite alternate;
+}
+.tb-2, .tb-5, .tb-8, .tb-11 { animation-delay: 0.45s; }
+.tb-3, .tb-6, .tb-9, .tb-12 { animation-delay: 0.9s; }
+.tb-4, .tb-7, .tb-10, .tb-13 { animation-delay: 1.3s; }
+
+.tree-ornaments-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tree-ornaments-overlay .ornament-btn {
+  position: absolute;
+  pointer-events: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 248, 220, 0.92);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orb-color) 36%, var(--orb-dark) 100%);
+  box-shadow: 0 0 18px var(--orb-glow), 0 6px 14px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+  transition: transform 0.22s var(--ease-cinema), box-shadow 0.22s ease;
+}
+
+.tree-ornaments-overlay .ornament-btn::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 6px;
+  border-radius: 2px;
+  background: #ffd166;
+}
+
+.tree-ornaments-overlay .ornament-btn:hover,
+.tree-ornaments-overlay .ornament-btn.is-active {
+  transform: translate(-50%, -50%) scale(1.24);
+  box-shadow: 0 0 28px var(--orb-glow), 0 0 0 4px rgba(255, 224, 130, 0.45);
+}
+
+.tree-ornaments-overlay .ornament-btn.is-discovered {
+  box-shadow: 0 0 22px var(--orb-glow), 0 0 0 2.5px #ffd166;
+}
+
+.tree-ornaments-overlay .ornament-btn:nth-child(1) { left: 50%; top: 30%; }
+.tree-ornaments-overlay .ornament-btn:nth-child(2) { left: 37%; top: 44%; }
+.tree-ornaments-overlay .ornament-btn:nth-child(3) { left: 63%; top: 45%; }
+.tree-ornaments-overlay .ornament-btn:nth-child(4) { left: 28%; top: 63%; }
+.tree-ornaments-overlay .ornament-btn:nth-child(5) { left: 50%; top: 65%; }
+.tree-ornaments-overlay .ornament-btn:nth-child(6) { left: 72%; top: 64%; }
+
+@media (max-width: 900px) {
+  .gift-hero-visual { min-height: 230px; }
+  .big-gift-box-btn { transform: scale(0.88); }
+  .tree-ornaments-overlay .ornament-btn { width: 34px; height: 34px; }
 }

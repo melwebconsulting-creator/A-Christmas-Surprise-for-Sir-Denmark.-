@@ -30,14 +30,134 @@
     </script>
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body class="locked-opening">
-    <!-- Unified Real-Time Three.js 3D Christmas World Backdrop -->
-    <div id="webgl-stage" class="webgl-stage" aria-hidden="true"></div>
-
-    <!-- Graceful Fallback Backdrop & 2D Snow (visible only if WebGL is unavailable) -->
+  <body class="locked-opening webgl-fallback">
+    <!-- Full-Screen Illustrated Colorful Christmas Wonderland Backdrop -->
     <div class="fallback-backdrop" aria-hidden="true">
       <div class="sky-stars"></div>
       <div class="sky-aurora"></div>
+      <div class="sky-moon"></div>
+
+      <!-- Animated Flying Santa Sleigh & Reindeer across the night sky -->
+      <div class="flying-santa" aria-hidden="true">
+        <svg viewBox="0 0 380 110" width="320" height="92" fill="none">
+          <!-- Sparkle Trail -->
+          <circle cx="16" cy="68" r="2.6" fill="#ffd166" opacity="0.85" />
+          <circle cx="34" cy="76" r="1.8" fill="#ffffff" opacity="0.75" />
+          <circle cx="52" cy="62" r="2.2" fill="#ff75a0" opacity="0.8" />
+          <circle cx="70" cy="72" r="2" fill="#4cc9f0" opacity="0.75" />
+          <!-- Reins -->
+          <path d="M168 58 Q210 68 258 58" stroke="#ffd166" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+          <path d="M168 58 Q245 78 320 56" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+          <!-- Sleigh Body -->
+          <path d="M76 80 L170 80 C182 80 186 72 184 64" stroke="#ffd166" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M98 68 L98 80 M148 68 L148 80" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M84 68 L164 68 C172 68 176 58 172 48 L156 48 C150 58 134 58 124 44 L86 44 C82 52 80 62 84 68 Z" fill="#e11d48" stroke="#ffd166" stroke-width="2" />
+          <!-- Gift Sack -->
+          <circle cx="102" cy="40" r="14" fill="#9f1239" stroke="#ffd166" stroke-width="1.5" />
+          <rect x="92" y="25" width="9" height="9" rx="1.5" fill="#2ee59d" stroke="#ffd166" stroke-width="1" />
+          <rect x="103" y="23" width="8" height="10" rx="1.5" fill="#ffd166" />
+          <!-- Santa -->
+          <circle cx="136" cy="40" r="11" fill="#e11d48" />
+          <circle cx="136" cy="27" r="7" fill="#fde2cc" />
+          <path d="M129 29 C130 35 142 35 143 29 Z" fill="#ffffff" />
+          <path d="M128 24 C132 14 143 16 146 23 Z" fill="#e11d48" />
+          <circle cx="147" cy="22" r="3" fill="#ffffff" />
+          <circle cx="138" cy="25" r="1.1" fill="#1f2937" />
+          <!-- Reindeer 1 -->
+          <g transform="translate(232,32)">
+            <ellipse cx="22" cy="24" rx="14" ry="8" fill="#925e34" />
+            <path d="M12 28 L8 42 M18 30 L16 44 M28 29 L30 43 M33 27 L38 41" stroke="#6d4323" stroke-width="3" stroke-linecap="round" />
+            <path d="M32 20 L40 10 L48 12 L46 18 L36 22 Z" fill="#925e34" />
+            <path d="M41 10 L38 1 M41 6 L35 4 M44 10 L46 1" stroke="#ffd166" stroke-width="2" stroke-linecap="round" />
+            <circle cx="48" cy="14" r="1.8" fill="#2b190d" />
+          </g>
+          <!-- Lead Reindeer (Rudolph!) -->
+          <g transform="translate(296,26)">
+            <ellipse cx="22" cy="24" rx="15" ry="8.5" fill="#a86d3d" />
+            <path d="M12 28 L6 43 M18 30 L15 44 M28 29 L32 43 M34 27 L41 40" stroke="#784a26" stroke-width="3" stroke-linecap="round" />
+            <path d="M33 20 L41 9 L50 11 L47 18 L36 22 Z" fill="#a86d3d" />
+            <path d="M42 9 L39 0 M42 5 L35 3 M45 9 L48 0" stroke="#ffd166" stroke-width="2" stroke-linecap="round" />
+            <circle cx="51" cy="13.5" r="3.4" fill="#ff3b5c" />
+            <circle cx="51" cy="13.5" r="6" fill="#ff3b5c" opacity="0.35" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Full-Width Illustrated Snowy Christmas Village & Illuminated Pine Forest -->
+      <svg class="village-horizon" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" fill="none">
+        <!-- Distant Snowy Hills -->
+        <path d="M0 245 Q240 165 520 225 T1040 205 T1440 235 L1440 360 L0 360 Z" fill="url(#hillBack)" />
+        <path d="M0 280 Q320 215 680 265 T1220 245 T1440 272 L1440 360 L0 360 Z" fill="url(#hillMid)" />
+        <!-- Soft glowing pines -->
+        <g fill="#0f4739">
+          <polygon points="88,258 64,310 112,310" /><polygon points="88,238 68,282 108,282" />
+          <polygon points="158,266 138,312 178,312" /><polygon points="158,248 142,286 174,286" />
+          <polygon points="1245,260 1222,312 1268,312" /><polygon points="1245,240 1226,282 1264,282" />
+          <polygon points="1345,250 1318,308 1372,308" /><polygon points="1345,228 1322,276 1368,276" />
+        </g>
+        <!-- Left Cozy Cottage -->
+        <g transform="translate(215,212)">
+          <rect x="18" y="42" width="96" height="62" rx="3" fill="#4f2d2c" />
+          <polygon points="6,46 66,6 126,46" fill="#e11d48" />
+          <path d="M6 46 Q66 2 126 46" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round" fill="none" />
+          <rect x="92" y="8" width="14" height="24" fill="#6b3432" />
+          <rect x="34" y="58" width="22" height="24" rx="2" fill="#ffd978" />
+          <rect x="76" y="58" width="22" height="24" rx="2" fill="#ffd978" />
+          <line x1="45" y1="58" x2="45" y2="82" stroke="#6b3432" stroke-width="2" />
+          <line x1="87" y1="58" x2="87" y2="82" stroke="#6b3432" stroke-width="2" />
+          <rect x="57" y="72" width="18" height="32" rx="2" fill="#7c2d12" />
+        </g>
+        <!-- Center Cozy Church / Village Hall -->
+        <g transform="translate(468,188)">
+          <rect x="28" y="54" width="110" height="72" rx="3" fill="#3a2a47" />
+          <polygon points="18,58 83,24 148,58" fill="#10b981" />
+          <path d="M18 58 Q83 18 148 58" stroke="#f4f8ff" stroke-width="7" stroke-linecap="round" fill="none" />
+          <rect x="44" y="72" width="20" height="26" rx="2" fill="#ffe18c" />
+          <rect x="102" y="72" width="20" height="26" rx="2" fill="#ffe18c" />
+          <rect x="75" y="84" width="18" height="42" rx="2" fill="#854d0e" />
+        </g>
+        <!-- Big Glowing Horizon Christmas Tree -->
+        <g transform="translate(690,126)">
+          <rect x="42" y="168" width="18" height="24" fill="#5c3824" />
+          <polygon points="51,26 12,102 90,102" fill="#0d6e4e" />
+          <polygon points="51,58 4,142 98,142" fill="#0f7c57" />
+          <polygon points="51,92 -4,174 106,174" fill="#129166" />
+          <polygon points="51,2 56,16 70,16 59,25 63,38 51,30 39,38 43,25 32,16 46,16" fill="#ffd166" />
+          <circle cx="38" cy="84" r="4" fill="#ff4d6d" />
+          <circle cx="64" cy="96" r="4" fill="#ffd166" />
+          <circle cx="32" cy="126" r="4.5" fill="#4cc9f0" />
+          <circle cx="66" cy="130" r="4.5" fill="#ff85b3" />
+          <circle cx="50" cy="112" r="4" fill="#fff3b0" />
+          <circle cx="24" cy="158" r="4.5" fill="#ffd166" />
+          <circle cx="52" cy="154" r="4.5" fill="#ff4d6d" />
+          <circle cx="80" cy="160" r="4.5" fill="#4cc9f0" />
+        </g>
+        <!-- Right Cozy Cottage -->
+        <g transform="translate(960,214)">
+          <rect x="14" y="40" width="108" height="64" rx="3" fill="#2e3a59" />
+          <polygon points="4,44 68,6 132,44" fill="#f59e0b" />
+          <path d="M4 44 Q68 2 132 44" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round" fill="none" />
+          <rect x="30" y="56" width="22" height="24" rx="2" fill="#ffd978" />
+          <rect x="84" y="56" width="22" height="24" rx="2" fill="#ffd978" />
+          <rect x="59" y="70" width="18" height="34" rx="2" fill="#9f1239" />
+        </g>
+        <!-- Foreground Snowdrift -->
+        <path d="M0 304 Q380 278 720 304 T1440 294 L1440 360 L0 360 Z" fill="url(#snowFront)" />
+        <defs>
+          <linearGradient id="hillBack" x1="0" y1="160" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#1e3c72" />
+            <stop offset="1" stop-color="#0f254f" />
+          </linearGradient>
+          <linearGradient id="hillMid" x1="0" y1="220" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2c538a" />
+            <stop offset="1" stop-color="#163464" />
+          </linearGradient>
+          <linearGradient id="snowFront" x1="0" y1="280" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#dceaff" />
+            <stop offset="1" stop-color="#9cbbe6" />
+          </linearGradient>
+        </defs>
+      </svg>
     </div>
     <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
@@ -215,8 +335,42 @@
            2. SANTA'S ARRIVAL — REAL 3D SLEIGH & REINDEER
            =================================================== -->
       <section id="santa-scene" class="section stage-section santa-section" data-scene="santa">
-        <div class="container stage-frame-bottom">
-          <div class="cinema-panel centered-copy">
+        <div class="container centered-copy">
+          <div class="santa-hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 380 120" width="360" height="114" fill="none">
+              <circle cx="18" cy="70" r="3" fill="#ffd166" />
+              <circle cx="42" cy="80" r="2.2" fill="#ff75a0" />
+              <circle cx="62" cy="64" r="2.6" fill="#4cc9f0" />
+              <path d="M168 60 Q210 70 258 60" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M168 60 Q245 80 320 58" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+              <path d="M76 82 L170 82 C182 82 186 74 184 66" stroke="#ffd166" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M98 70 L98 82 M148 70 L148 82" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M84 70 L164 70 C172 70 176 60 172 50 L156 50 C150 60 134 60 124 46 L86 46 C82 54 80 64 84 70 Z" fill="#e11d48" stroke="#ffd166" stroke-width="2" />
+              <circle cx="102" cy="42" r="14" fill="#9f1239" stroke="#ffd166" stroke-width="1.6" />
+              <rect x="92" y="27" width="9" height="9" rx="1.5" fill="#2ee59d" stroke="#ffd166" stroke-width="1" />
+              <rect x="103" y="25" width="8" height="10" rx="1.5" fill="#ffd166" />
+              <circle cx="136" cy="42" r="11" fill="#e11d48" />
+              <circle cx="136" cy="29" r="7" fill="#fde2cc" />
+              <path d="M129 31 C130 37 142 37 143 31 Z" fill="#ffffff" />
+              <path d="M128 26 C132 16 143 18 146 25 Z" fill="#e11d48" />
+              <circle cx="147" cy="24" r="3" fill="#ffffff" />
+              <g transform="translate(232,34)">
+                <ellipse cx="22" cy="24" rx="14" ry="8" fill="#925e34" />
+                <path d="M12 28 L8 42 M18 30 L16 44 M28 29 L30 43 M33 27 L38 41" stroke="#6d4323" stroke-width="3" stroke-linecap="round" />
+                <path d="M32 20 L40 10 L48 12 L46 18 L36 22 Z" fill="#925e34" />
+                <path d="M41 10 L38 1 M41 6 L35 4 M44 10 L46 1" stroke="#ffd166" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <g transform="translate(296,28)">
+                <ellipse cx="22" cy="24" rx="15" ry="8.5" fill="#a86d3d" />
+                <path d="M12 28 L6 43 M18 30 L15 44 M28 29 L32 43 M34 27 L41 40" stroke="#784a26" stroke-width="3" stroke-linecap="round" />
+                <path d="M33 20 L41 9 L50 11 L47 18 L36 22 Z" fill="#a86d3d" />
+                <path d="M42 9 L39 0 M42 5 L35 3 M45 9 L48 0" stroke="#ffd166" stroke-width="2" stroke-linecap="round" />
+                <circle cx="51" cy="13.5" r="3.6" fill="#ff3b5c" />
+                <circle cx="51" cy="13.5" r="7" fill="#ff3b5c" opacity="0.4" />
+              </g>
+            </svg>
+          </div>
+          <div class="cinema-panel centered-copy santa-panel">
             <p class="section-kicker" data-content="santa.kicker">A Special Christmas Delivery</p>
             <h2 class="section-heading" data-content="santa.heading">
               Ho! Ho! Ho! Santa has something for you, Sir!
@@ -275,7 +429,21 @@
            =================================================== -->
       <section id="gift-scene" class="section stage-section gift-section" data-scene="gift">
         <div class="container gift-overlay-layout">
-          <div class="gift-spacer" aria-hidden="true"></div>
+          <div class="gift-hero-visual">
+            <button id="big-gift-box-btn" class="big-gift-box-btn" type="button" aria-label="Open the big Christmas gift box">
+              <span class="bgb-glow" aria-hidden="true"></span>
+              <span class="bgb-lid" aria-hidden="true">
+                <span class="bgb-bow-l"></span>
+                <span class="bgb-bow-r"></span>
+                <span class="bgb-bow-knot"></span>
+                <span class="bgb-lid-stripe"></span>
+              </span>
+              <span class="bgb-base" aria-hidden="true">
+                <span class="bgb-ribbon-v"></span>
+                <span class="bgb-ribbon-h"></span>
+              </span>
+            </button>
+          </div>
           <div class="cinema-panel gift-copy">
             <p class="section-kicker">Interactive Present</p>
             <h2 class="section-heading" data-content="gift.heading">
@@ -400,16 +568,56 @@
            =================================================== -->
       <section id="ornaments-scene" class="section stage-section ornaments-section" data-scene="ornaments">
         <div class="container ornaments-overlay-layout">
-          <div class="ornament-viewport-hint" aria-hidden="true"></div>
+          <div class="illustrated-tree-stage">
+            <div class="illustrated-tree-wrap">
+              <svg class="illustrated-tree-svg" viewBox="0 0 360 440" fill="none" aria-hidden="true">
+                <!-- Glowing Halo -->
+                <circle cx="180" cy="48" r="36" fill="#ffd166" opacity="0.22" />
+                <!-- Trunk -->
+                <rect x="158" y="368" width="44" height="52" rx="6" fill="#6b3d24" />
+                <!-- Tree Tiers -->
+                <polygon points="180,58 104,162 256,162" fill="#0d6e4e" />
+                <polygon points="180,112 72,248 288,248" fill="#10825b" />
+                <polygon points="180,178 38,342 322,342" fill="#13996b" />
+                <polygon points="180,238 18,382 342,382" fill="#0f7c57" />
+                <!-- Golden Garlands -->
+                <path d="M128 150 Q180 182 232 150" stroke="#ffd166" stroke-width="5" stroke-linecap="round" opacity="0.9" />
+                <path d="M92 234 Q180 278 268 234" stroke="#ffd166" stroke-width="5.5" stroke-linecap="round" opacity="0.9" />
+                <path d="M52 326 Q180 376 308 326" stroke="#ffd166" stroke-width="6" stroke-linecap="round" opacity="0.9" />
+                <!-- Twinkling Multicolor Fairy Lights -->
+                <circle class="tree-bulb tb-1" cx="156" cy="128" r="5" fill="#ff4d6d" />
+                <circle class="tree-bulb tb-2" cx="204" cy="134" r="5" fill="#ffd166" />
+                <circle class="tree-bulb tb-3" cx="132" cy="196" r="5.5" fill="#4cc9f0" />
+                <circle class="tree-bulb tb-4" cx="184" cy="208" r="5.5" fill="#ff85b3" />
+                <circle class="tree-bulb tb-5" cx="232" cy="198" r="5.5" fill="#2ee59d" />
+                <circle class="tree-bulb tb-6" cx="104" cy="282" r="6" fill="#ffd166" />
+                <circle class="tree-bulb tb-7" cx="162" cy="296" r="6" fill="#ff4d6d" />
+                <circle class="tree-bulb tb-8" cx="222" cy="286" r="6" fill="#4cc9f0" />
+                <circle class="tree-bulb tb-9" cx="264" cy="296" r="5.5" fill="#fff3b0" />
+                <circle class="tree-bulb tb-10" cx="76" cy="356" r="6" fill="#ff85b3" />
+                <circle class="tree-bulb tb-11" cx="144" cy="362" r="6" fill="#2ee59d" />
+                <circle class="tree-bulb tb-12" cx="216" cy="358" r="6" fill="#ffd166" />
+                <circle class="tree-bulb tb-13" cx="282" cy="356" r="6" fill="#ff4d6d" />
+                <!-- Star Topper -->
+                <polygon points="180,14 190,38 216,38 195,54 203,78 180,64 157,78 165,54 144,38 170,38" fill="#ffd166" stroke="#fff8d6" stroke-width="2" />
+                <!-- Presents under Tree -->
+                <rect x="74" y="384" width="46" height="36" rx="4" fill="#e11d48" />
+                <rect x="94" y="384" width="6" height="36" fill="#ffd166" />
+                <rect x="236" y="386" width="52" height="34" rx="4" fill="#3b82f6" />
+                <rect x="259" y="386" width="6" height="34" fill="#ffd166" />
+                <rect x="192" y="394" width="38" height="26" rx="4" fill="#10b981" />
+                <rect x="208" y="394" width="6" height="26" fill="#fff3b0" />
+              </svg>
+              <!-- 6 Interactive Clickable Colorful Baubles mounted directly on the tree! -->
+              <div id="ornaments-layer" class="tree-ornaments-overlay" aria-label="Select a Christmas tree ornament"></div>
+            </div>
+          </div>
 
           <div class="cinema-panel ornaments-copy">
             <h2 class="section-heading" data-content="ornaments.heading">
               Little Messages on the Christmas Tree
             </h2>
             <p class="ornament-progress" id="ornament-progress">0 of 6 notes discovered</p>
-
-            <!-- Accessible direct-select buttons synced with the 3D blown-glass ornaments -->
-            <div id="ornaments-layer" class="ornament-swatch-bar" aria-label="Select a Christmas tree ornament"></div>
 
             <div class="ornament-reveal-card" id="ornament-reveal-card" aria-live="polite">
               <p class="ornament-reveal-label" id="ornament-reveal-label">Tap an ornament</p>
@@ -672,7 +880,6 @@
       </div>
     </div>
 
-    <script type="module" src="./wonderland3d.js"></script>
     <script src="./script.js" defer></script>
   </body>
 </html>

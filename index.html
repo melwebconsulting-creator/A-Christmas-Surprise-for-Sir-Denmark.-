@@ -659,10 +659,8 @@
     </footer>
 
     <!-- Floating Music Player -->
-    <aside id="music-player" class="music-player is-hidden" aria-label="Background music player">
-      <audio id="bgm-audio" src="./assets/audio/star-ng-pasko.mp3" preload="auto" loop playsinline webkit-playsinline>
-        <source id="bgm-source" src="./assets/audio/star-ng-pasko.mp3" type="audio/mpeg" />
-      </audio>
+    <aside id="music-player" class="music-player" aria-label="Background music player">
+      <audio id="bgm-audio" src="./assets/audio/star-ng-pasko.mp3" preload="auto" loop playsinline webkit-playsinline></audio>
 
       <button
         id="music-play-btn"
@@ -686,11 +684,11 @@
             <i></i><i></i><i></i><i></i>
           </span>
         </div>
-        <span class="music-status" id="music-status">Amber Davis · Opens with letter</span>
+        <span class="music-status" id="music-status">Amber Davis · Tap play or open letter</span>
       </div>
 
       <label class="music-volume-wrap" aria-label="Background music volume">
-        <input id="music-volume" type="range" min="0" max="1" step="0.02" value="0.65" />
+        <input id="music-volume" type="range" min="0" max="1" step="0.02" value="0.8" />
       </label>
 
       <button id="music-collapse-btn" class="music-collapse-btn" type="button" aria-label="Toggle music player size" aria-expanded="true">

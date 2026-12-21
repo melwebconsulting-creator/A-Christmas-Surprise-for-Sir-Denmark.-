@@ -2072,6 +2072,10 @@ body.webgl-fallback #fireworks-canvas {
 }
 
 @media (max-width: 560px) {
+  .opening-screen {
+    padding-bottom: 5.5rem;
+  }
+
   .glass-modal-backdrop,
   .lightbox-backdrop {
     backdrop-filter: blur(6px);
@@ -2082,6 +2086,10 @@ body.webgl-fallback #fireworks-canvas {
     right: 12px;
     bottom: 12px;
     justify-content: space-between;
+  }
+
+  .music-player:not(.is-playing) .music-play-btn {
+    box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.32), 0 0 18px rgba(255, 209, 102, 0.45);
   }
 
   .music-volume-wrap {

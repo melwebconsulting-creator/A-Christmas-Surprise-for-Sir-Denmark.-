@@ -158,7 +158,7 @@
   let bgmStartedByLetter = false;
   let bgmWasPlayingBeforeVideo = false;
   let activePlayingVideos = new Set();
-  let targetVolume = 0.72;
+  let targetVolume = 0.8;
   let fadeRaf = null;
   let lastPhotosKey = "";
   let lastVideosKey = "";
@@ -269,7 +269,7 @@
     } else if (bgmStartedByLetter) {
       musicStatus.textContent = `${appContent.music.artist} · Paused`;
     } else {
-      musicStatus.textContent = `${appContent.music.artist} · Starts with letter`;
+      musicStatus.textContent = `${appContent.music.artist} · Tap play or open letter`;
     }
   }
 
@@ -280,7 +280,7 @@
     }
   }
 
-  function fadeVolumeTo(dest, ms = 550, onDone) {
+  function fadeVolumeTo(dest, ms = 420, onDone) {
     cancelVolumeFade();
     const clampedDest = Math.max(0, Math.min(1, dest));
     const start = Number.isFinite(bgmAudio.volume) ? bgmAudio.volume : clampedDest;
@@ -307,14 +307,23 @@
 
   function syncMusicSource(src) {
     const resolved = resolveMediaUrl(src);
-    if (!resolved || lastMusicSrc === resolved) return;
+    if (!resolved) return;
+    if (lastMusicSrc === resolved) return;
+
+    const currentAttr = bgmAudio.getAttribute("src");
+    const currentResolved = bgmAudio.currentSrc || (currentAttr ? resolveMediaUrl(currentAttr) : "");
+    if (currentResolved === resolved) {
+      lastMusicSrc = resolved;
+      return;
+    }
+
     lastMusicSrc = resolved;
     bgmAudio.src = resolved;
     if (bgmSource) bgmSource.setAttribute("src", resolved);
     bgmAudio.load();
   }
 
-  function startMusicFromLetter() {
+  function startMusicFromLetter(fromDirectPlayBtn = false) {
     musicPlayer.classList.remove("is-hidden");
     const desiredSrc = appContent.music && appContent.music.src
       ? appContent.music.src
@@ -326,7 +335,7 @@
     }
 
     bgmStartedByLetter = true;
-    if (activePlayingVideos.size > 0) {
+    if (activePlayingVideos.size > 0 && !fromDirectPlayBtn) {
       updateMusicUI("Paused for video · Resumes after");
       return;
     }
@@ -334,7 +343,7 @@
     cancelVolumeFade();
     try {
       bgmAudio.muted = false;
-      bgmAudio.volume = Math.max(0.22, targetVolume * 0.45);
+      bgmAudio.volume = targetVolume;
     } catch {
       // Ignore read-only volume on iOS Safari
     }
@@ -344,7 +353,6 @@
       playPromise
         .then(() => {
           musicRetryPending = false;
-          fadeVolumeTo(targetVolume, 550);
           updateMusicUI(`${appContent.music.artist} · Playing`);
         })
         .catch(() => {
@@ -377,11 +385,11 @@
       bgmWasPlayingBeforeVideo = false;
       activePlayingVideos.forEach((v) => v.pause());
       activePlayingVideos.clear();
-      if (bgmAudio.error || bgmAudio.readyState === 0) {
+      if (bgmAudio.error) {
         syncMusicSource(appContent.music.src || "./assets/audio/star-ng-pasko.mp3");
         bgmAudio.load();
       }
-      startMusicFromLetter();
+      startMusicFromLetter(true);
     } else {
       bgmWasPlayingBeforeVideo = false;
       pauseBgmSoftly(`${appContent.music.artist} · Paused`);
@@ -674,8 +682,6 @@
     if (btn) btn.classList.add("is-opened");
     updateOpeningGiftHint();
 
-    playChime([659.25, 880, 1046.5], 0.55);
-
     $("gl-kicker").textContent = letter.kicker;
     $("gl-modal-title").textContent = letter.title;
     $("gl-sign").textContent = letter.sign;
@@ -915,9 +921,6 @@
     envelope3d.classList.toggle("is-open", open);
     openLetterBtn.setAttribute("aria-expanded", String(open));
     toggleLetterCta.textContent = open ? "Close the Letter" : "Open the Letter";
-    if (open) {
-      playChime([587.33, 880, 1174.66], 0.55);
-    }
   }
 
   openLetterBtn.addEventListener("click", () => setLetterOpen(true));

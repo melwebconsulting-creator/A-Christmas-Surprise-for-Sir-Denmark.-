@@ -69,6 +69,7 @@ textarea {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 :focus-visible {
@@ -1208,7 +1209,12 @@ body.webgl-fallback #snow-canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.65s var(--ease-cinema);
+  opacity: 0;
+  transition: transform 0.55s var(--ease-cinema), opacity 0.38s ease;
+}
+
+.exhibition-frame img.is-loaded {
+  opacity: 1;
 }
 
 .exhibition-card:hover .exhibition-frame img {
@@ -1250,9 +1256,17 @@ body.webgl-fallback #snow-canvas {
 
 .video-card video {
   width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  max-height: 74svh;
+  object-fit: contain;
   border-radius: 10px;
   background: #000;
   border: 1px solid rgba(216, 189, 145, 0.2);
+}
+
+.video-card.is-landscape video {
+  aspect-ratio: 16 / 9;
 }
 
 .video-card-title {
@@ -1971,12 +1985,22 @@ body.webgl-fallback #fireworks-canvas {
 }
 
 .lightbox-figure img {
-  max-height: 76svh;
+  max-height: 74svh;
   max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   margin: 0 auto;
   border-radius: 8px;
   border: 1px solid rgba(240, 204, 122, 0.4);
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78);
+  opacity: 1;
+  transition: opacity 0.24s ease, transform 0.28s var(--ease-cinema);
+}
+
+.lightbox-figure img.is-swapping {
+  opacity: 0.2;
+  transform: scale(0.985);
 }
 
 .lightbox-figure figcaption {
@@ -2048,6 +2072,11 @@ body.webgl-fallback #fireworks-canvas {
 }
 
 @media (max-width: 560px) {
+  .glass-modal-backdrop,
+  .lightbox-backdrop {
+    backdrop-filter: blur(6px);
+  }
+
   .music-player {
     left: 12px;
     right: 12px;
@@ -2059,10 +2088,24 @@ body.webgl-fallback #fireworks-canvas {
     display: none;
   }
 
+  .lightbox-dialog {
+    gap: 0.5rem;
+    max-width: 96vw;
+  }
+
   .lightbox-nav {
-    width: 36px;
-    height: 36px;
-    font-size: 1.35rem;
+    width: 40px;
+    height: 40px;
+    font-size: 1.4rem;
+  }
+
+  .exhibition-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .exhibition-card {
+    touch-action: manipulation;
   }
 
   .opening-cta-row {

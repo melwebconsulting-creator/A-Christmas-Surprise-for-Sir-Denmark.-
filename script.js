@@ -99,13 +99,6 @@
           title: "",
           caption: "A short video to remind you that your efforts and dedication are appreciated, Sir.",
           orientation: "portrait"
-        },
-        {
-          src: "./assets/aistudio/melsic8_-_7680522081469009159_359d358f.mp4",
-          poster: "./assets/aistudio/teacher-video-poster.jpg",
-          title: "TikTok Video Tribute",
-          caption: "A special TikTok video tribute made with gratitude, Sir.",
-          orientation: "portrait"
         }
       ]
     },
@@ -165,8 +158,22 @@
   let bgmStartedByLetter = false;
   let bgmWasPlayingBeforeVideo = false;
   let activePlayingVideos = new Set();
-  let targetVolume = 0.65;
-  let fadeTimer = null;
+  let targetVolume = 0.72;
+  let fadeRaf = null;
+  let lastPhotosKey = "";
+  let lastVideosKey = "";
+  let lastMusicSrc = "";
+  let musicRetryPending = false;
+
+  function resolveMediaUrl(rawPath) {
+    if (!rawPath) return "";
+    if (/^(https?:|data:|blob:)/i.test(rawPath)) return rawPath;
+    try {
+      return new URL(rawPath, window.location.href).href;
+    } catch {
+      return rawPath;
+    }
+  }
 
   const $ = (id) => document.getElementById(id);
   const siteHeader = $("site-header");
@@ -266,73 +273,114 @@
     }
   }
 
-  function fadeVolumeTo(dest, ms = 650, onDone) {
-    if (fadeTimer) {
-      clearInterval(fadeTimer);
-      fadeTimer = null;
+  function cancelVolumeFade() {
+    if (fadeRaf !== null) {
+      cancelAnimationFrame(fadeRaf);
+      fadeRaf = null;
     }
-    const start = bgmAudio.volume;
-    const steps = 16;
-    const stepMs = ms / steps;
-    let count = 0;
-    fadeTimer = setInterval(() => {
-      count += 1;
-      const ratio = count / steps;
-      bgmAudio.volume = Math.max(0, Math.min(1, start + (dest - start) * ratio));
-      if (count >= steps) {
-        clearInterval(fadeTimer);
-        fadeTimer = null;
+  }
+
+  function fadeVolumeTo(dest, ms = 550, onDone) {
+    cancelVolumeFade();
+    const clampedDest = Math.max(0, Math.min(1, dest));
+    const start = Number.isFinite(bgmAudio.volume) ? bgmAudio.volume : clampedDest;
+    const startedAt = performance.now();
+    const step = (now) => {
+      const ratio = Math.min(1, (now - startedAt) / Math.max(1, ms));
+      try {
+        bgmAudio.volume = Math.max(0, Math.min(1, start + (clampedDest - start) * ratio));
+      } catch {
+        // iOS Safari keeps volume read-only; finish immediately
+        fadeRaf = null;
         if (onDone) onDone();
+        return;
       }
-    }, stepMs);
+      if (ratio >= 1) {
+        fadeRaf = null;
+        if (onDone) onDone();
+      } else {
+        fadeRaf = requestAnimationFrame(step);
+      }
+    };
+    fadeRaf = requestAnimationFrame(step);
+  }
+
+  function syncMusicSource(src) {
+    const resolved = resolveMediaUrl(src);
+    if (!resolved || lastMusicSrc === resolved) return;
+    lastMusicSrc = resolved;
+    bgmAudio.src = resolved;
+    if (bgmSource) bgmSource.setAttribute("src", resolved);
+    bgmAudio.load();
   }
 
   function startMusicFromLetter() {
     musicPlayer.classList.remove("is-hidden");
-    if (!bgmStartedByLetter) {
-      bgmStartedByLetter = true;
-      if (activePlayingVideos.size === 0) {
-        bgmAudio.volume = 0.02;
-        const p = bgmAudio.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            fadeVolumeTo(targetVolume, 900);
-            updateMusicUI(`${appContent.music.artist} · Playing`);
-          }).catch(() => {
-            updateMusicUI("Tap play to start music");
-          });
-        }
-      }
-    } else if (bgmAudio.paused && activePlayingVideos.size === 0) {
-      bgmAudio.volume = 0.02;
-      const p = bgmAudio.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          fadeVolumeTo(targetVolume, 650);
+    const desiredSrc = appContent.music && appContent.music.src
+      ? appContent.music.src
+      : "./assets/audio/star-ng-pasko.mp3";
+    syncMusicSource(desiredSrc);
+
+    if (bgmAudio.error) {
+      bgmAudio.load();
+    }
+
+    bgmStartedByLetter = true;
+    if (activePlayingVideos.size > 0) {
+      updateMusicUI("Paused for video · Resumes after");
+      return;
+    }
+
+    cancelVolumeFade();
+    try {
+      bgmAudio.muted = false;
+      bgmAudio.volume = Math.max(0.22, targetVolume * 0.45);
+    } catch {
+      // Ignore read-only volume on iOS Safari
+    }
+
+    const playPromise = bgmAudio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          musicRetryPending = false;
+          fadeVolumeTo(targetVolume, 550);
           updateMusicUI(`${appContent.music.artist} · Playing`);
-        }).catch(() => {});
-      }
+        })
+        .catch(() => {
+          musicRetryPending = true;
+          updateMusicUI("Tap play to start music");
+        });
+    } else {
+      musicRetryPending = false;
+      updateMusicUI(`${appContent.music.artist} · Playing`);
     }
   }
 
   function pauseBgmSoftly(statusText) {
+    cancelVolumeFade();
     if (bgmAudio.paused) {
       updateMusicUI(statusText);
       return;
     }
-    fadeVolumeTo(0.01, 260, () => {
+    fadeVolumeTo(0.05, 220, () => {
       bgmAudio.pause();
-      bgmAudio.volume = targetVolume;
+      try {
+        bgmAudio.volume = targetVolume;
+      } catch {}
       updateMusicUI(statusText);
     });
   }
 
   musicPlayBtn.addEventListener("click", () => {
     if (bgmAudio.paused) {
-      bgmStartedByLetter = true;
       bgmWasPlayingBeforeVideo = false;
       activePlayingVideos.forEach((v) => v.pause());
       activePlayingVideos.clear();
+      if (bgmAudio.error || bgmAudio.readyState === 0) {
+        syncMusicSource(appContent.music.src || "./assets/audio/star-ng-pasko.mp3");
+        bgmAudio.load();
+      }
       startMusicFromLetter();
     } else {
       bgmWasPlayingBeforeVideo = false;
@@ -342,7 +390,9 @@
 
   musicVolume.addEventListener("input", (e) => {
     targetVolume = parseFloat(e.target.value);
-    if (!bgmAudio.paused) bgmAudio.volume = targetVolume;
+    if (!bgmAudio.paused) {
+      try { bgmAudio.volume = targetVolume; } catch {}
+    }
   });
 
   musicCollapseBtn.addEventListener("click", () => {
@@ -352,7 +402,27 @@
   });
 
   bgmAudio.addEventListener("play", () => updateMusicUI());
+  bgmAudio.addEventListener("playing", () => {
+    musicRetryPending = false;
+    updateMusicUI(`${appContent.music.artist} · Playing`);
+  });
   bgmAudio.addEventListener("pause", () => updateMusicUI());
+  bgmAudio.addEventListener("error", () => {
+    updateMusicUI("Tap play to retry music");
+  });
+
+  // If a mobile in-app browser blocked the first play attempt, retry cleanly on the next tap
+  document.addEventListener(
+    "pointerup",
+    (e) => {
+      if (!musicRetryPending || !bgmStartedByLetter || activePlayingVideos.size > 0) return;
+      if (e.target && e.target.closest && e.target.closest("video, #music-play-btn")) return;
+      if (bgmAudio.paused) {
+        startMusicFromLetter();
+      }
+    },
+    { passive: true }
+  );
 
   /* ----------------------------------------------------------
      SFX TOGGLE
@@ -533,10 +603,7 @@
     }
 
     musicTrackTitle.textContent = appContent.music.title;
-    if (bgmSource.getAttribute("src") !== appContent.music.src) {
-      bgmSource.setAttribute("src", appContent.music.src);
-      bgmAudio.load();
-    }
+    syncMusicSource(appContent.music.src || "./assets/audio/star-ng-pasko.mp3");
     updateMusicUI();
 
     renderOrnaments();
@@ -598,6 +665,8 @@
     const letter = OPENING_GIFT_LETTERS[index];
     if (!modal || !letter) return;
 
+    // Music ONLY begins when a letter is opened — trigger synchronously first for mobile user gesture
+    startMusicFromLetter();
     currentOpeningGiftIdx = index;
     openedOpeningGifts.add(index);
 
@@ -605,8 +674,6 @@
     if (btn) btn.classList.add("is-opened");
     updateOpeningGiftHint();
 
-    // Music ONLY begins when a letter is opened — then continues smoothly!
-    startMusicFromLetter();
     playChime([659.25, 880, 1046.5], 0.55);
 
     $("gl-kicker").textContent = letter.kicker;
@@ -842,11 +909,13 @@
   const toggleLetterCta = $("toggle-letter-cta");
 
   function setLetterOpen(open) {
+    if (open) {
+      startMusicFromLetter();
+    }
     envelope3d.classList.toggle("is-open", open);
     openLetterBtn.setAttribute("aria-expanded", String(open));
     toggleLetterCta.textContent = open ? "Close the Letter" : "Open the Letter";
     if (open) {
-      startMusicFromLetter();
       playChime([587.33, 880, 1174.66], 0.55);
     }
   }
@@ -965,16 +1034,34 @@
   const lightboxImg = $("lightbox-img");
   const lightboxCaption = $("lightbox-caption");
 
+  function preloadLightboxNeighbors(index) {
+    const items = appContent.photos.items || [];
+    if (items.length < 2) return;
+    [-1, 1].forEach((offset) => {
+      const target = items[(index + offset + items.length) % items.length];
+      if (target && target.src) {
+        const pre = new Image();
+        pre.src = resolveMediaUrl(target.src);
+      }
+    });
+  }
+
   function openLightbox(index) {
     const items = appContent.photos.items || [];
     if (!items.length) return;
     currentLightboxIdx = (index + items.length) % items.length;
     const item = items[currentLightboxIdx];
-    lightboxImg.src = item.src;
+    const resolved = resolveMediaUrl(item.src);
+    lightboxImg.classList.add("is-swapping");
+    lightboxImg.onload = () => lightboxImg.classList.remove("is-swapping");
+    lightboxImg.onerror = () => lightboxImg.classList.remove("is-swapping");
+    lightboxImg.src = resolved;
     lightboxImg.alt = item.alt || item.caption || "Memory photograph";
+    if (lightboxImg.complete) lightboxImg.classList.remove("is-swapping");
     lightboxCaption.textContent = item.note ? `${item.caption || ""} — ${item.note}` : item.caption || "";
     lightboxModal.hidden = false;
     document.body.style.overflow = "hidden";
+    preloadLightboxNeighbors(currentLightboxIdx);
     $("lightbox-close").focus();
   }
 
@@ -983,11 +1070,42 @@
     document.body.style.overflow = "";
   }
 
+  // Smooth touch swipe left/right inside the mobile photo viewer
+  let lbTouchStartX = 0;
+  let lbTouchStartY = 0;
+  lightboxModal.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      lbTouchStartX = e.touches[0].clientX;
+      lbTouchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  lightboxModal.addEventListener(
+    "touchend",
+    (e) => {
+      if (lightboxModal.hidden || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      const dy = e.changedTouches[0].clientY - lbTouchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) openLightbox(currentLightboxIdx + 1);
+        else openLightbox(currentLightboxIdx - 1);
+      }
+    },
+    { passive: true }
+  );
+
   function renderPhotoGallery() {
     const grid = $("photo-grid");
     if (!grid) return;
+    const items = appContent.photos.items || [];
+    const nextKey = JSON.stringify(items);
+    if (nextKey === lastPhotosKey && grid.children.length === items.length) return;
+    lastPhotosKey = nextKey;
+
     grid.innerHTML = "";
-    (appContent.photos.items || []).forEach((item, idx) => {
+    items.forEach((item, idx) => {
       const fig = document.createElement("figure");
       fig.className = "exhibition-card";
       fig.tabIndex = 0;
@@ -998,10 +1116,23 @@
       wrap.className = "exhibition-frame";
 
       const img = document.createElement("img");
-      img.src = item.src;
+      const resolvedSrc = resolveMediaUrl(item.src);
+      img.src = resolvedSrc;
       img.alt = item.alt || item.caption || "Memory photograph";
-      img.loading = "lazy";
+      img.width = 1080;
+      img.height = 1080;
+      img.loading = "eager";
+      img.decoding = "async";
       img.referrerPolicy = "no-referrer";
+      img.addEventListener("load", () => img.classList.add("is-loaded"));
+      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+      img.addEventListener("error", () => {
+        if (img.dataset.retried) return;
+        img.dataset.retried = "1";
+        setTimeout(() => {
+          img.src = `${resolvedSrc}${resolvedSrc.includes("?") ? "&" : "?"}r=1`;
+        }, 400);
+      });
       wrap.appendChild(img);
 
       const cap = document.createElement("figcaption");
@@ -1033,23 +1164,40 @@
   function renderVideoGallery() {
     const grid = $("video-grid");
     if (!grid) return;
+    const items = appContent.videos.items || [];
+    const nextKey = JSON.stringify(items);
+    if (nextKey === lastVideosKey && grid.children.length === items.length) return;
+    lastVideosKey = nextKey;
+
     grid.innerHTML = "";
-    (appContent.videos.items || []).forEach((item) => {
+    items.forEach((item) => {
       const card = document.createElement("article");
       card.className = `video-card ${item.orientation === "landscape" ? "is-landscape" : ""}`;
 
       const video = document.createElement("video");
-      if (item.poster) video.poster = item.poster;
+      const resolvedSrc = resolveMediaUrl(item.src);
+      const resolvedPoster = resolveMediaUrl(item.poster);
+      if (resolvedPoster) video.poster = resolvedPoster;
       video.controls = true;
       video.playsInline = true;
       video.setAttribute("playsinline", "");
       video.setAttribute("webkit-playsinline", "");
+      video.setAttribute("controlsList", "nodownload");
       video.preload = "auto";
+      video.width = item.orientation === "landscape" ? 960 : 540;
+      video.height = item.orientation === "landscape" ? 540 : 960;
 
       const source = document.createElement("source");
-      source.src = item.src;
+      source.src = resolvedSrc;
       source.type = "video/mp4";
       video.appendChild(source);
+
+      video.addEventListener("error", () => {
+        if (video.dataset.retried) return;
+        video.dataset.retried = "1";
+        video.src = resolvedSrc;
+        video.load();
+      });
 
       video.addEventListener("play", () => {
         if (activePlayingVideos.size === 0 && !bgmAudio.paused) {
@@ -1072,6 +1220,7 @@
       video.addEventListener("pause", handleVideoStop);
       video.addEventListener("ended", handleVideoStop);
 
+      video.load();
       card.appendChild(video);
       if (item.title && item.title.trim()) {
         const title = document.createElement("h3");

@@ -33,13 +33,10 @@ jobs:
           cp index.html style.css script.js wonderland3d.js content.json config.json _site/
           cp -r admin _site/
           if [ -d public/vendor ]; then
-            cp -r public/vendor _site/vendor
+            cp -r public/vendor _site/
           fi
           if [ -d public/assets ]; then
-            mkdir -p _site/assets
-            cp -r public/assets/* _site/assets/
-          elif [ -d assets ]; then
-            cp -r assets _site/
+            cp -r public/assets _site/
           fi
 
       - name: Upload Pages artifact

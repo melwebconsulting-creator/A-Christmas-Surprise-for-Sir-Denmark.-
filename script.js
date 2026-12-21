@@ -99,6 +99,13 @@
           title: "",
           caption: "A short video to remind you that your efforts and dedication are appreciated, Sir.",
           orientation: "portrait"
+        },
+        {
+          src: "./assets/aistudio/melsic8_-_7680522081469009159_359d358f.mp4",
+          poster: "./assets/aistudio/teacher-video-poster.jpg",
+          title: "TikTok Video Tribute",
+          caption: "A special TikTok video tribute made with gratitude, Sir.",
+          orientation: "portrait"
         }
       ]
     },
@@ -1032,11 +1039,17 @@
       card.className = `video-card ${item.orientation === "landscape" ? "is-landscape" : ""}`;
 
       const video = document.createElement("video");
-      video.src = item.src;
       if (item.poster) video.poster = item.poster;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+      video.preload = "auto";
+
+      const source = document.createElement("source");
+      source.src = item.src;
+      source.type = "video/mp4";
+      video.appendChild(source);
 
       video.addEventListener("play", () => {
         if (activePlayingVideos.size === 0 && !bgmAudio.paused) {

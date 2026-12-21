@@ -81,6 +81,13 @@
         "title": "",
         "caption": "A short video to remind you that your efforts and dedication are appreciated, Sir.",
         "orientation": "portrait"
+      },
+      {
+        "src": "./assets/aistudio/melsic8_-_7680522081469009159_359d358f.mp4",
+        "poster": "./assets/aistudio/teacher-video-poster.jpg",
+        "title": "TikTok Video Tribute",
+        "caption": "A special TikTok video tribute made with gratitude, Sir.",
+        "orientation": "portrait"
       }
     ]
   },
